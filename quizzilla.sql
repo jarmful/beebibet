@@ -58,6 +58,8 @@ create table if not exists public.kv_players (
   last_react_at timestamptz,
   created_at timestamptz not null default clock_timestamp()
 );
+alter table public.kv_games add column if not exists paused_at timestamptz;
+
 create unique index if not exists kv_players_game_name on public.kv_players (game_id, lower(name));
 
 create table if not exists public.kv_answers (
@@ -180,7 +182,7 @@ begin
    where p.id = r.id;
 
   select id into new_leader from public.kv_players where game_id = p_game order by score desc, created_at limit 1;
-  update public.kv_games set state = 'reveal',
+  update public.kv_games set state = 'reveal', paused_at = null,
     leader_changed = (g.leader_id is not null and new_leader is distinct from g.leader_id),
     leader_id = new_leader
    where id = p_game;
@@ -192,7 +194,7 @@ returns void language plpgsql security definer set search_path = public, extensi
 declare g public.kv_games; q public.kv_questions; n_players int; n_ans int;
 begin
   select * into g from public.kv_games where id = p_game;
-  if g.state <> 'question' then return; end if;
+  if g.state <> 'question' or g.paused_at is not null then return; end if;
   select * into q from public.kv_questions where game_id = p_game and idx = g.cur_idx;
   select count(*) into n_players from public.kv_players where game_id = p_game;
   select count(*) into n_ans from public.kv_answers where question_id = q.id;
@@ -337,7 +339,7 @@ begin
   return jsonb_build_object('ok', true, 'questions', public.kv__questions_json((b->>'game_id')::uuid));
 end $$;
 
--- Juhi toimingud: next | reveal | board | end | restart | kick
+-- Juhi toimingud: next | pause | resume | reveal | board | end | restart | kick
 create or replace function public.kv_host_action(p_code text, p_pin text, p_action text, p_arg text default null)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare a jsonb; g public.kv_games; q public.kv_questions; n int; v_opts text[];
@@ -365,20 +367,26 @@ begin
       return jsonb_build_object('ok', false, 'error', '„Kes meist“ küsimuseks on vaja vähemalt 2 mängijat');
     end if;
     update public.kv_games set state = 'question', cur_idx = g.cur_idx + 1, q_started_at = clock_timestamp(),
-      q_options = v_opts, leader_changed = false where id = g.id;
+      q_options = v_opts, leader_changed = false, paused_at = null where id = g.id;
+  elsif p_action = 'pause' then
+    if g.state = 'question' and g.paused_at is null then update public.kv_games set paused_at = clock_timestamp() where id = g.id; end if;
+  elsif p_action = 'resume' then
+    if g.paused_at is not null then
+      update public.kv_games set q_started_at = q_started_at + (clock_timestamp() - paused_at), paused_at = null where id = g.id;
+    end if;
   elsif p_action = 'reveal' then
     perform public.kv__score(g.id);
   elsif p_action = 'board' then
     if g.state = 'reveal' then update public.kv_games set state = 'board' where id = g.id; end if;
   elsif p_action = 'end' then
     if g.state = 'question' then perform public.kv__score(g.id); end if;
-    update public.kv_games set state = 'ended' where id = g.id;
+    update public.kv_games set state = 'ended', paused_at = null where id = g.id;
   elsif p_action = 'restart' then
     delete from public.kv_answers where game_id = g.id;
     delete from public.kv_reactions where game_id = g.id;
     update public.kv_players set score = 0, streak = 0, best_streak = 0, joker_used = false, correct_count = 0,
       correct_ms_sum = 0, ranks = '{}', last_points = null, last_correct = null, last_joker = null where game_id = g.id;
-    update public.kv_games set state = 'lobby', cur_idx = -1, q_started_at = null, q_options = null,
+    update public.kv_games set state = 'lobby', cur_idx = -1, q_started_at = null, q_options = null, paused_at = null,
       leader_id = null, leader_changed = false where id = g.id;
   elsif p_action = 'kick' then
     delete from public.kv_players where game_id = g.id and id = p_arg::uuid;
@@ -421,6 +429,7 @@ begin
   if p.id is null then return jsonb_build_object('ok', false, 'error', 'Liitu mänguga uuesti'); end if;
   select * into g from public.kv_games where id = p.game_id;
   if g.state <> 'question' then return jsonb_build_object('ok', false, 'error', 'Vastamise aeg on läbi'); end if;
+  if g.paused_at is not null then return jsonb_build_object('ok', false, 'error', 'Mäng on pausil ⏸'); end if;
   select * into q from public.kv_questions where game_id = g.id and idx = g.cur_idx;
   v_ms := (extract(epoch from (clock_timestamp() - g.q_started_at)) * 1000)::int;
   if v_ms > q.time_limit * 1000 + 1500 then
@@ -477,7 +486,7 @@ begin
   select count(*) into n from public.kv_questions where game_id = g.id;
   select count(*) into nplayers from public.kv_players where game_id = g.id;
   res := jsonb_build_object('ok', true, 'title', g.title, 'mode', g.mode, 'state', g.state, 'idx', g.cur_idx,
-    'total', n, 'player_count', nplayers, 'leader_changed', g.leader_changed);
+    'total', n, 'player_count', nplayers, 'leader_changed', g.leader_changed, 'paused', g.paused_at is not null);
 
   if g.state = 'lobby' then
     res := res || jsonb_build_object('players', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name) order by created_at), '[]') from public.kv_players where game_id = g.id));
@@ -485,7 +494,7 @@ begin
 
   if g.state in ('question','reveal','board') and g.cur_idx >= 0 then
     select * into q from public.kv_questions where game_id = g.id and idx = g.cur_idx;
-    v_rem := greatest(0, (q.time_limit * 1000 - extract(epoch from (clock_timestamp() - g.q_started_at)) * 1000)::int);
+    v_rem := greatest(0, (q.time_limit * 1000 - extract(epoch from (coalesce(g.paused_at, clock_timestamp()) - g.q_started_at)) * 1000)::int);
     res := res || jsonb_build_object(
       'question', jsonb_build_object('qtype', q.qtype, 'text', q.text, 'image_url', q.image_url, 'options', to_jsonb(g.q_options),
                     'time_limit', q.time_limit, 'num_min', q.num_min, 'num_max', q.num_max),

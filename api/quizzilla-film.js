@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   const { code, pin, title } = body || {};
   const kind = body && body.kind === "teema" ? "teema" : "film";
-  const count = Math.min(15, Math.max(5, parseInt(body && body.count, 10) || 12));
+  const count = Math.min(15, Math.max(1, parseInt(body && body.count, 10) || 12));
   const movie = String(title || "").trim().slice(0, 120);
   if (!/^\d{6}$/.test(String(code || "")) || !/^\d{4}$/.test(String(pin || ""))) return res.status(400).json({ ok: false, error: "Vigane kood või PIN" });
   if (!movie) return res.status(400).json({ ok: false, error: "Sisesta filmi nimi või teema" });
@@ -43,17 +43,20 @@ module.exports = async (req, res) => {
     return res.status(502).json({ ok: false, error: "Supabase ei vasta" });
   }
 
-  const prompt = kind === "film"
+  const avoid = Array.isArray(body && body.avoid) ? body.avoid.slice(0, 40).map(x => String(x).slice(0, 200)) : [];
+  const avoidTxt = avoid.length ? `\nÄRA korda neid juba olemasolevaid küsimusi:\n- ${avoid.join("\n- ")}` : "";
+  const prompt = (kind === "film"
     ? `Koosta ${count} valikvastustega viktoriiniküsimust filmi "${movie}" kohta, mida sõbrad mängivad kohe pärast filmi vaatamist.
 Sega: süžee, tegelased, tsitaadid ("Kes ütles…"), detailid, lõpp. Raskus: keskmine, lõbus.
 Kirjuta küsimused ja vastused EESTI KEELES (tsitaadid võib jätta originaalkeelde). Igal küsimusel täpselt 4 lühikest vastust (kuni 60 märki), üks õige.
 Kui sa seda filmi ei tunne kindlalt, tagasta {"error":"tundmatu"}.
 Vasta AINULT JSON-iga kujul: {"questions":[{"text":"...","answers":["a","b","c","d"],"correct":0}]}`
     : `Koosta ${count} valikvastustega viktoriiniküsimust teemal "${movie}" sõprade peoõhtuks.
+Kui teema on mingi aasta (nt "Aasta 2026"), küsi selle aasta sündmuste, spordi, kultuuri, tehnoloogia ja meelelahutuse kohta.
 Küsimused peavad olema faktiliselt täpsed ja mitmekesised; raskus segamini (kerge kuni raske), lõbus toon.
 Kirjuta küsimused ja vastused EESTI KEELES. Igal küsimusel täpselt 4 lühikest vastust (kuni 60 märki), üks õige.
 Kui teema on arusaamatu, tagasta {"error":"tundmatu"}.
-Vasta AINULT JSON-iga kujul: {"questions":[{"text":"...","answers":["a","b","c","d"],"correct":0}]}`;
+Vasta AINULT JSON-iga kujul: {"questions":[{"text":"...","answers":["a","b","c","d"],"correct":0}]}`) + avoidTxt;
 
   try {
     const r = await fetch(p.url, {
