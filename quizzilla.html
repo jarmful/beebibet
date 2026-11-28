@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Quizzilla — beebibet</title>
+<meta name="description" content="Koletu live-viktoriin: küsimused telekas, vastused telefonis. Aastaülevaade omaenda küsimustega või filmiõhtu automaatne viktoriin." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://beebibet.ee/quizzilla" />
+<meta property="og:title" content="Quizzilla 🦖 — beebibet" />
+<meta property="og:description" content="Koletu live-viktoriin: küsimused telekas, vastused telefonis." />
+<meta property="og:image" content="https://beebibet.ee/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --night:#0E1A14; --night2:#17291F; --cream:#F1F7E8; --creamSoft:#A9C2A6; --gold:#A6E22E;
+    --a:#FF7A30; --b:#16B5A6; --c:#E0457B; --d:#F2C230; --ok:#5DBB7A; --bad:#D9534A; --ink:#13221A;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; }
+  body { background:var(--night); color:var(--cream); font-family:'Nunito',sans-serif; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background-image:radial-gradient(circle at 12% 8%, rgba(166,226,46,.12) 0, transparent 38%), radial-gradient(circle at 88% 92%, rgba(255,122,48,.10) 0, transparent 42%), repeating-linear-gradient(135deg, rgba(166,226,46,.025) 0 14px, transparent 14px 28px);
+    background-attachment:fixed; }
+  h1,h2,h3 { font-family:'Fraunces',serif; font-weight:600; margin:0; }
+  .brand { font-family:'Bungee',cursive; font-weight:400; letter-spacing:1px; }
+  @keyframes stomp { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-6px) rotate(-8deg)} 60%{transform:translateY(0) rotate(4deg)} }
+  #app { max-width:640px; margin:0 auto; padding:0 18px 80px; }
+  #app.tv { max-width:1400px; padding:0 3vw 120px; }
+  .hdr { text-align:center; padding:30px 0 18px; cursor:pointer; }
+  .card { background:var(--night2); border-radius:26px; padding:24px 22px; border:2px solid rgba(166,226,46,.22); margin-bottom:16px; box-shadow:0 18px 40px rgba(0,0,0,.25); animation:pop .3s ease; }
+  @keyframes pop { 0%{transform:scale(.96);opacity:0} 100%{transform:scale(1);opacity:1} }
+  label { display:block; font-size:13px; font-weight:800; margin-bottom:6px; color:var(--creamSoft); }
+  input, textarea, select { width:100%; padding:12px 14px; border-radius:14px; border:2px solid rgba(251,243,228,.16); font-size:16px; font-family:'Nunito',sans-serif; font-weight:700; color:var(--cream); background:rgba(0,0,0,.25); }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--gold); }
+  input.big { font-size:30px; text-align:center; letter-spacing:6px; font-weight:900; }
+  select option { color:#000; }
+  .fld { margin-bottom:14px; }
+  .btn { width:100%; padding:15px; border-radius:16px; border:none; font-size:17px; font-weight:900; font-family:'Nunito',sans-serif; cursor:pointer; color:var(--night); background:var(--gold); margin-bottom:10px; transition:transform .12s; box-shadow:0 8px 22px rgba(166,226,46,.28); }
+  .btn:active { transform:scale(.97); }
+  .btn:disabled { opacity:.5; }
+  .btn.ghost { background:transparent; color:var(--cream); border:2px solid rgba(251,243,228,.25); box-shadow:none; }
+  .btn.teal { background:var(--b); color:#fff; box-shadow:0 8px 22px rgba(47,163,154,.3); }
+  .btn.small { width:auto; padding:8px 14px; font-size:14px; margin:0; border-radius:12px; }
+  .hint { font-size:13px; color:var(--creamSoft); line-height:1.5; }
+  .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--cream); color:var(--ink); padding:12px 22px; border-radius:999px; z-index:200; font-weight:800; font-size:14px; max-width:90%; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.4); }
+  .row { display:flex; gap:10px; align-items:center; }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .chip { padding:10px 18px; border-radius:999px; background:rgba(251,243,228,.1); font-weight:900; font-size:18px; animation:pop .3s ease; }
+  .opt { border-radius:18px; padding:18px 16px; font-weight:900; color:#fff; display:flex; align-items:center; gap:12px; font-size:18px; border:none; font-family:'Nunito',sans-serif; text-align:left; cursor:pointer; position:relative; overflow:hidden; transition:opacity .3s, transform .12s; }
+  .opt:active { transform:scale(.97); }
+  .opt .sym { width:38px; height:38px; flex-shrink:0; border-radius:12px; background:rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:22px; }
+  .opt.dim { opacity:.28; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .qbox { background:var(--cream); color:var(--ink); border-radius:26px; padding:28px; text-align:center; font-family:'Fraunces',serif; font-weight:600; line-height:1.25; }
+  .tvq { font-size:clamp(28px,3.6vw,60px); }
+  .tvopt { font-size:clamp(20px,2.2vw,38px); padding:3vh 2vw; min-height:12vh; }
+  .tvopt .sym { width:3.2vw; height:3.2vw; min-width:42px; min-height:42px; font-size:clamp(22px,2vw,36px); }
+  .timer { width:120px; height:120px; position:relative; flex-shrink:0; }
+  .timer svg { transform:rotate(-90deg); }
+  .timer .num { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:800; font-size:44px; }
+  .bar { height:100%; border-radius:12px; transition:height .8s cubic-bezier(.2,.9,.3,1.2); }
+  .lb { display:flex; align-items:center; gap:14px; padding:12px 18px; border-radius:16px; background:rgba(251,243,228,.07); margin-bottom:8px; font-weight:900; animation:slide .45s ease both; }
+  @keyframes slide { 0%{transform:translateX(-40px);opacity:0} 100%{transform:none;opacity:1} }
+  .lb .rk { font-family:'Fraunces',serif; width:42px; text-align:center; font-size:26px; color:var(--gold); }
+  .lb .nm { flex:1; }
+  .lb .sc { font-family:'Fraunces',serif; font-size:26px; }
+  .delta { font-size:15px; color:var(--ok); margin-left:8px; }
+  .delta.neg { color:var(--bad); }
+  .react-layer { position:fixed; inset:0; pointer-events:none; z-index:150; overflow:hidden; }
+  .react { position:absolute; bottom:-60px; font-size:56px; animation:floatup 3.4s ease-out forwards; text-align:center; }
+  .react small { display:block; font-size:14px; font-weight:900; color:var(--cream); text-shadow:0 1px 4px #000; }
+  @keyframes floatup { 0%{transform:translateY(0) scale(.6);opacity:0} 10%{opacity:1;transform:translateY(-10vh) scale(1.1)} 100%{transform:translateY(-95vh) scale(1);opacity:0} }
+  .reactbar { display:flex; justify-content:space-between; gap:6px; margin-top:14px; }
+  .reactbar button { flex:1; font-size:28px; padding:10px 0; border-radius:14px; border:none; background:rgba(251,243,228,.08); cursor:pointer; }
+  .reactbar button:active { transform:scale(.85); }
+  .ctrl { position:fixed; left:0; right:0; bottom:0; padding:14px 3vw; background:linear-gradient(transparent, rgba(0,0,0,.65)); display:flex; gap:12px; justify-content:flex-end; align-items:center; z-index:120; }
+  .ctrl .btn { width:auto; margin:0; padding:14px 28px; }
+  .podium { display:flex; align-items:flex-end; justify-content:center; gap:2vw; height:52vh; margin-top:4vh; }
+  .pcol { width:22vw; max-width:300px; text-align:center; opacity:0; transform:translateY(40px); transition:all .9s cubic-bezier(.2,.9,.3,1.2); }
+  .pcol.show { opacity:1; transform:none; }
+  .pblock { border-radius:20px 20px 0 0; display:flex; align-items:flex-start; justify-content:center; padding-top:16px; font-family:'Fraunces',serif; font-weight:800; font-size:64px; color:var(--night); }
+  .pname { font-family:'Fraunces',serif; font-size:clamp(22px,2.6vw,44px); font-weight:800; margin-bottom:6px; }
+  .pscore { font-weight:900; font-size:22px; color:var(--creamSoft); margin-bottom:12px; }
+  .drum { font-family:'Fraunces',serif; font-size:clamp(30px,4vw,64px); text-align:center; animation:shake .25s infinite; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px) rotate(-1deg)} 75%{transform:translateX(4px) rotate(1deg)} }
+  .confetti { position:fixed; top:-20px; width:12px; height:18px; z-index:140; animation:fall linear forwards; pointer-events:none; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+  .awards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:20px; }
+  .award { background:rgba(251,243,228,.08); border-radius:20px; padding:18px; text-align:center; animation:pop .5s ease both; }
+  .award .em { font-size:44px; }
+  .award .t { font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--creamSoft); font-weight:900; margin-top:4px; }
+  .award .n { font-family:'Fraunces',serif; font-size:26px; font-weight:800; margin-top:4px; }
+  .banner { text-align:center; font-family:'Fraunces',serif; font-weight:800; font-size:clamp(26px,3vw,48px); color:var(--gold); animation:pulse 1s ease-in-out infinite; margin-bottom:16px; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  .qedit { background:rgba(0,0,0,.18); border-radius:18px; padding:16px; margin-bottom:12px; }
+  .ansrow { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .ansrow .dot { width:30px; height:30px; flex-shrink:0; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; cursor:pointer; border:3px solid transparent; }
+  .ansrow .dot.on { border-color:var(--cream); box-shadow:0 0 0 2px var(--ok); }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tabs button { padding:7px 12px; border-radius:999px; border:2px solid rgba(251,243,228,.2); background:transparent; color:var(--cream); font-weight:800; font-family:'Nunito',sans-serif; font-size:13px; cursor:pointer; }
+  .tabs button.on { background:var(--gold); color:var(--night); border-color:var(--gold); }
+  .joker { display:flex; align-items:center; justify-content:center; gap:10px; padding:12px; border-radius:16px; border:2px dashed var(--gold); color:var(--gold); font-weight:900; cursor:pointer; margin-bottom:12px; user-select:none; }
+  .joker.on { background:var(--gold); color:var(--night); border-style:solid; animation:pulse 1s infinite; }
+  .bigres { font-family:'Fraunces',serif; font-size:44px; font-weight:800; text-align:center; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="react-layer" id="reactLayer"></div>
+
+<script src="/vendor/react-18.min.js"></script>
+<script src="/vendor/react-dom-18.min.js"></script>
+<script src="/vendor/supabase-2.min.js"></script>
+<script>
+const SUPABASE_URL = "https://thrsacygpqwbnkcppmpk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-QaY7mGpitakhestu3w1fg_sCGquRvx";
+let sb = null;
+try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+catch (err) { document.getElementById("app").innerHTML = "<div style='padding:40px;text-align:center'>Supabase init viga: " + err.message + "</div>"; }
+
+/* Kõik käib läbi serveri RPC-de (vt quizzilla.sql). Õige vastus tuleb serverist
+   alles pärast küsimuse lõppu; punktid arvutab server. */
+function withTimeout(p, ms) {
+  return Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error("Ajalõpp — server ei vasta")), ms))]);
+}
+async function rpc(fn, args) {
+  const { data, error } = await withTimeout(sb.rpc(fn, args), 12000);
+  if (error) throw error;
+  return data || { ok:false, error:"Tühi vastus" };
+}
+
+const e = React.createElement;
+const { useState, useEffect, useRef } = React;
+const COLORS = ["#FF7A30","#16B5A6","#E0457B","#F2C230","#B86FC9","#4CB5D6","#8BBF4A","#E06A9A"];
+const SYMS = ["A","B","C","D","E","F","G","H","I","J","K","L"];
+const optColor = i => COLORS[i % COLORS.length];
+const EMOJIS = ["😂","🔥","😱","👏","🤯","😭","💩","❤️"];
+const TYPES = { valik:"Valikvastus", oigevale:"Õige / vale", number:"Arva number", kes:"Kes meist?" };
+const digits = (v,n) => String(v||"").replace(/\D/g,"").slice(0,n);
+const fmtNum = v => v==null ? "–" : Number(v).toLocaleString("et-EE");
+const joinLink = code => `https://beebibet.ee/quizzilla?kood=${code}`;
+const PLS = "quizzilla_player_v1", HSS = "quizzilla_host_v1";
+function loadJ(store,k){ try { return JSON.parse(store.getItem(k)||"null"); } catch { return null; } }
+function saveJ(store,k,v){ try { v==null ? store.removeItem(k) : store.setItem(k, JSON.stringify(v)); } catch {} }
+function newToken(){ const a=new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a,b=>b.toString(16).padStart(2,"0")).join(""); }
+
+/* Poll: kutsub fn() ~1 s tagant, kunagi kaks korraga. */
+function usePoll(fn, ms, deps){
+  useEffect(()=>{
+    let alive=true, t=null;
+    const tick=async()=>{ try { await fn(); } catch(err){} if(alive) t=setTimeout(tick, ms); };
+    tick();
+    return ()=>{ alive=false; clearTimeout(t); };
+  }, deps);
+}
+/* Lokaalne taimer serveri remaining_ms põhjal (kellaaja nihe ei sega). */
+function useCountdown(remainingMs, key){
+  const [deadline,setDeadline]=useState(0);
+  const [now,setNow]=useState(Date.now());
+  useEffect(()=>{ if(remainingMs!=null) setDeadline(Date.now()+remainingMs); },[key, Math.round((remainingMs||0)/1000)]);
+  useEffect(()=>{ const t=setInterval(()=>setNow(Date.now()),200); return ()=>clearInterval(t); },[]);
+  return Math.max(0, deadline-now);
+}
+
+function Field({label,value,onChange,placeholder,inputMode,big,type,maxLength}){
+  return e("div",{className:"fld"}, label?e("label",null,label):null,
+    e("input",{className:big?"big":"",type:type||"text",value:value??"",placeholder,inputMode,maxLength,onChange:ev=>onChange(ev.target.value)}));
+}
+function Logo({tv,onClick}){
+  return e("div",{className:"hdr",onClick,style:tv?{padding:"18px 0 10px",textAlign:"left"}:null},
+    e("h1",{className:"brand",style:{fontSize:tv?34:38,display:"inline-block",whiteSpace:"nowrap"}},"Quizz",e("span",{style:{color:"var(--gold)"}},"illa")," ",e("span",{style:{display:"inline-block",animation:"stomp 1.2s ease-in-out infinite"}},"🦖")),
+    e("span",{style:{marginLeft:12,fontSize:12,letterSpacing:3,textTransform:"uppercase",color:"var(--creamSoft)",fontWeight:900,display:tv?"inline":"block"}},"beebibet · live-viktoriin"));
+}
+function Timer({ms,total,size}){
+  size=size||120; const r=size/2-9, c=2*Math.PI*r, frac=total?Math.min(1,ms/(total*1000)):0, sec=Math.ceil(ms/1000);
+  const col = sec<=5 ? "var(--bad)" : "var(--gold)";
+  return e("div",{className:"timer",style:{width:size,height:size}},
+    e("svg",{width:size,height:size},
+      e("circle",{cx:size/2,cy:size/2,r,stroke:"rgba(251,243,228,.12)",strokeWidth:9,fill:"none"}),
+      e("circle",{cx:size/2,cy:size/2,r,stroke:col,strokeWidth:9,fill:"none",strokeLinecap:"round",strokeDasharray:c,strokeDashoffset:c*(1-frac),style:{transition:"stroke-dashoffset .2s linear"}})),
+    e("div",{className:"num",style:{fontSize:size*.36,color:sec<=5?"var(--bad)":"var(--cream)"}},sec));
+}
+function confetti(n){
+  for(let i=0;i<(n||120);i++){
+    const d=document.createElement("div"); d.className="confetti";
+    d.style.left=Math.random()*100+"vw"; d.style.background=COLORS[i%COLORS.length];
+    d.style.animationDuration=(2.5+Math.random()*2.5)+"s"; d.style.animationDelay=(Math.random()*1.2)+"s";
+    d.style.borderRadius=Math.random()>.5?"50%":"3px";
+    document.body.appendChild(d); setTimeout(()=>d.remove(),6500);
+  }
+}
+function spawnReaction(r){
+  const layer=document.getElementById("reactLayer"); const s=document.createElement("div");
+  s.className="react"; s.style.left=(5+Math.random()*88)+"vw";
+  s.innerHTML=r.emoji+"<small></small>"; s.querySelector("small").textContent=r.name||"";
+  layer.appendChild(s); setTimeout(()=>s.remove(),3500);
+}
+
+/* ================= AVALEHT ================= */
+function Home({go}){
+  return e("div",null,
+    e("div",{className:"card",style:{textAlign:"center"}},
+      e("div",{style:{fontSize:72,animation:"stomp 1.2s ease-in-out infinite",display:"inline-block"}},"🦖"),
+      e("h2",{className:"brand",style:{fontSize:34,margin:"6px 0 8px"}},"Quizzilla"),
+      e("p",{className:"hint",style:{fontSize:15,margin:"0 0 22px"}},"Koletu live-viktoriin sõpradele: küsimused on telekas, vastad oma telefonis. Kiirem õige vastus = rohkem punkte, seeria kasvatab kordajat ja igal mängijal on üks 🎲 topelt-joker. Juht juhib mängu oma telefonist, teler näitab ekraani."),
+      e("button",{className:"btn",onClick:()=>go("join")},"📱 Liitu mänguga"),
+      e("button",{className:"btn teal",onClick:()=>go("create")},"🦖 Loo uus mäng (juht)"),
+      e("button",{className:"btn ghost",onClick:()=>go("hostlogin")},"🔑 Ava oma mäng (kood + PIN)"),
+      e("button",{className:"btn ghost",onClick:()=>go("tvjoin")},"📺 Telerivaade")),
+    e("div",{className:"card"},
+      e("h3",{style:{marginBottom:10}},"Kaks viisi küsimusi teha"),
+      e("p",{className:"hint",style:{margin:"0 0 8px"}},"✍️ ",e("b",null,"Kirjuta ise"),": nt aastaülevaade — kirjuta ise küsimused (valikvastused, õige/vale, arva number, „Kes meist…?“ hääletus). Küsimused jäävad alles ja neid saab uuesti kasutada."),
+      e("p",{className:"hint",style:{margin:0}},"✨ ",e("b",null,"Automaatselt"),": kirjuta filmi nimi (filmiõhtu!) või mis tahes teema ja Quizzilla koostab 10–15 küsimust, mida saad enne mängu üle vaadata ja muuta."))
+  );
+}
+
+function Create({flash,onHost}){
+  const yr=new Date().getFullYear();
+  const [how,setHow]=useState("oma"); const [kind,setKind]=useState("film");
+  const [title,setTitle]=useState("Aasta "+yr+" ülevaade"); const [titleTouched,setTT]=useState(false);
+  const [topic,setTopic]=useState(""); const [count,setCount]=useState(12);
+  const [pin,setPin]=useState(""); const [busy,setBusy]=useState(false);
+  const autoTitle = how==="oma" ? "Aasta "+yr+" ülevaade" : (kind==="film"?"Filmiõhtu":"Quizzilla")+(topic.trim()?": "+topic.trim():"");
+  const shownTitle = titleTouched ? title : autoTitle;
+  async function go(){
+    if(how==="auto" && !topic.trim()) return flash(kind==="film"?"Sisesta filmi nimi":"Sisesta teema");
+    if(!/^\d{4}$/.test(pin)) return flash("Juhi PIN peab olema 4 numbrit");
+    setBusy(true);
+    try { const r=await rpc("kv_create",{p_title:shownTitle.slice(0,80),p_pin:pin,p_mode:how==="auto"?"film":"oma"});
+      if(!r.ok) flash(r.error); else onHost({code:r.code,pin}, how==="auto"?{topic:topic.trim(),kind,count}:null); }
+    catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setBusy(false);
+  }
+  return e("div",{className:"card"},
+    e("h2",{style:{fontSize:24,marginBottom:16}},"Uus Quizzilla"),
+    e("label",null,"Kuidas küsimused tekivad?"),
+    e("div",{className:"grid2",style:{marginBottom:16}},
+      e("button",{className:"opt",style:{background:how==="oma"?"var(--b)":"rgba(241,247,232,.08)",display:"block",textAlign:"center"},onClick:()=>setHow("oma")},
+        e("div",{style:{fontSize:30}},"✍️"),"Kirjutan ise",e("div",{style:{fontSize:12,fontWeight:700,opacity:.85,marginTop:4}},"nt aastaülevaade, sõprade küsimused")),
+      e("button",{className:"opt",style:{background:how==="auto"?"var(--a)":"rgba(241,247,232,.08)",display:"block",textAlign:"center"},onClick:()=>setHow("auto")},
+        e("div",{style:{fontSize:30}},"✨"),"Genereeri automaatselt",e("div",{style:{fontSize:12,fontWeight:700,opacity:.85,marginTop:4}},"filmist või mis tahes teemast"))),
+    how==="auto" ? e("div",null,
+      e("div",{className:"tabs"},
+        e("button",{className:kind==="film"?"on":"",onClick:()=>setKind("film")},"🎬 Film"),
+        e("button",{className:kind==="teema"?"on":"",onClick:()=>setKind("teema")},"💡 Teema")),
+      e(Field,{label:kind==="film"?"Filmi nimi (soovitavalt koos aastaga)":"Teema",value:topic,onChange:setTopic,maxLength:120,
+        placeholder:kind==="film"?"nt Interstellar (2014)":"nt Aasta 2026, Eesti ajalugu, 90ndate muusika"}),
+      e("div",{className:"fld"},e("label",null,"Küsimuste arv"),
+        e("select",{value:count,onChange:ev=>setCount(+ev.target.value)}, ...[10,12,15].map(n=>e("option",{key:n,value:n},n+" küsimust")))),
+      e("p",{className:"hint",style:{marginTop:-4}},"Küsimused ilmuvad redaktorisse — saad need üle vaadata, muuta või kustutada enne mängu.")) : null,
+    e(Field,{label:"Mängu nimi",value:shownTitle,onChange:v=>{setTT(true);setTitle(v);},maxLength:80}),
+    e(Field,{label:"Juhi PIN (4 numbrit) — sellega muudad küsimusi ja juhid mängu",value:pin,onChange:v=>setPin(digits(v,4)),placeholder:"••••",inputMode:"numeric",big:true}),
+    e("button",{className:"btn",disabled:busy,onClick:go},busy?"Loon…":(how==="auto"?"Loo ja genereeri ✨":"Loo mäng 🦖")));
+}
+
+function HostLogin({flash,onHost}){
+  const s=loadJ(sessionStorage,HSS)||{};
+  const [code,setCode]=useState(s.code||""); const [pin,setPin]=useState(""); const [busy,setBusy]=useState(false);
+  async function go(){
+    setBusy(true);
+    try { const r=await rpc("kv_host_get",{p_code:code,p_pin:pin}); if(!r.ok) flash(r.error); else onHost({code,pin}); }
+    catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setBusy(false);
+  }
+  return e("div",{className:"card"},
+    e("h2",{style:{fontSize:24,marginBottom:16}},"Ava oma mäng"),
+    e(Field,{label:"Mängu kood (6 numbrit)",value:code,onChange:v=>setCode(digits(v,6)),inputMode:"numeric",big:true}),
+    e(Field,{label:"Juhi PIN",value:pin,onChange:v=>setPin(digits(v,4)),inputMode:"numeric",big:true,placeholder:"••••"}),
+    e("button",{className:"btn",disabled:busy,onClick:go},busy?"Kontrollin…":"Ava →"));
+}
+
+/* ================= REDAKTOR ================= */
+const blankQ = t => ({ qtype:t||"valik", text:"", image_url:"", answers:t==="valik"||!t?["","","",""]:[], correct:t==="oigevale"?0:(t==="valik"||!t?0:null), num_answer:"", num_min:"", num_max:"", time_limit:20 });
+
+function QEdit({q,i,n,set,del,move,regen,regenBusy}){
+  const up=(k,v)=>set({...q,[k]:v});
+  return e("div",{className:"qedit"},
+    e("div",{className:"row",style:{justifyContent:"space-between",marginBottom:10}},
+      e("b",{style:{fontFamily:"Fraunces",fontSize:20,color:"var(--gold)"}},"#"+(i+1)),
+      e("div",{className:"row"},
+        e("select",{value:q.time_limit,onChange:ev=>up("time_limit",+ev.target.value),style:{width:"auto",padding:"6px 10px",fontSize:14}},
+          ...[10,15,20,30,45,60,90].map(s=>e("option",{key:s,value:s},s+" s"))),
+        e("button",{className:"btn ghost small",disabled:i===0,onClick:()=>move(-1)},"↑"),
+        e("button",{className:"btn ghost small",disabled:i===n-1,onClick:()=>move(1)},"↓"),
+        regen ? e("button",{className:"btn ghost small",title:"Asenda uue genereeritud küsimusega",disabled:regenBusy,onClick:regen},regenBusy?"…":"🔄") : null,
+        e("button",{className:"btn ghost small",onClick:del},"🗑"))),
+    e("div",{className:"tabs"}, ...Object.entries(TYPES).map(([k,v])=>e("button",{key:k,className:q.qtype===k?"on":"",onClick:()=>{
+      const b=blankQ(k); set({...b,text:q.text,image_url:q.image_url,time_limit:q.time_limit,answers:k==="valik"&&q.answers&&q.answers.length?q.answers:b.answers});
+    }},v))),
+    e("div",{className:"fld"}, e("textarea",{value:q.text,rows:2,maxLength:300,placeholder:q.qtype==="kes"?"nt Kes meist jääb kõige tõenäolisemalt lennukist maha?":"Küsimus…",onChange:ev=>up("text",ev.target.value),style:{resize:"vertical"}})),
+    e(Field,{value:q.image_url||"",onChange:v=>up("image_url",v),placeholder:"Pildi link (valikuline) — https://…"}),
+    q.qtype==="valik" ? e("div",null,
+      e("div",{className:"hint",style:{marginBottom:6}},"Puuduta värvilist ruutu, et märkida õige vastus. Tühjad read jäetakse välja (vähemalt 2)."),
+      ...[0,1,2,3].map(k=>e("div",{key:k,className:"ansrow"},
+        e("div",{className:"dot"+(q.correct===k?" on":""),style:{background:optColor(k)},onClick:()=>up("correct",k)},q.correct===k?"✓":SYMS[k]),
+        e("input",{value:(q.answers||[])[k]||"",maxLength:120,placeholder:"Vastus "+SYMS[k],onChange:ev=>{ const a=[...(q.answers||["","","",""])]; while(a.length<4)a.push(""); a[k]=ev.target.value; up("answers",a); }}))))
+    : q.qtype==="oigevale" ? e("div",{className:"tabs"},
+      e("button",{className:q.correct===0?"on":"",onClick:()=>up("correct",0)},"✅ Väide on õige"),
+      e("button",{className:q.correct===1?"on":"",onClick:()=>up("correct",1)},"❌ Väide on vale"))
+    : q.qtype==="number" ? e("div",{className:"row"},
+      e("div",{style:{flex:1}},e(Field,{label:"Õige number",value:q.num_answer,onChange:v=>up("num_answer",v),inputMode:"decimal"})),
+      e("div",{style:{flex:1}},e(Field,{label:"Liuguri min",value:q.num_min,onChange:v=>up("num_min",v),inputMode:"decimal"})),
+      e("div",{style:{flex:1}},e(Field,{label:"Liuguri max",value:q.num_max,onChange:v=>up("num_max",v),inputMode:"decimal"})))
+    : e("div",{className:"hint"},"🗳️ Vastusevariandid on mängijate nimed. Punkte saavad need, kes hääletasid enamusega.")
+  );
+}
+
+function cleanQ(q){
+  const o={qtype:q.qtype,text:(q.text||"").trim(),image_url:(q.image_url||"").trim(),time_limit:q.time_limit||20};
+  if(q.qtype==="valik"){
+    const pairs=(q.answers||[]).map((a,k)=>({a:(a||"").trim(),k})).filter(x=>x.a);
+    o.answers=pairs.map(x=>x.a); o.correct=pairs.findIndex(x=>x.k===q.correct);
+  } else if(q.qtype==="oigevale") o.correct=q.correct;
+  else if(q.qtype==="number"){ const num=v=>v===""||v==null?null:Number(String(v).replace(",",".")); o.num_answer=num(q.num_answer); o.num_min=num(q.num_min); o.num_max=num(q.num_max); }
+  return o;
+}
+function fromServer(q){
+  const b=blankQ(q.qtype);
+  return {...b,...q,image_url:q.image_url||"",answers:q.qtype==="valik"?[...(q.answers||[]),"","","",""].slice(0,4):[],
+    num_answer:q.num_answer??"",num_min:q.num_min??"",num_max:q.num_max??""};
+}
+
+function Editor({host,flash,onTV,onOut,autoGen,clearAuto}){
+  const [g,setG]=useState(null); const [qs,setQs]=useState([]); const [title,setTitle]=useState("");
+  const [dirty,setDirty]=useState(false); const [busy,setBusy]=useState(false);
+  const [film,setFilm]=useState(autoGen?autoGen.topic:""); const [fkind,setFkind]=useState(autoGen?autoGen.kind:"film"); const [fcount,setFcount]=useState(autoGen?autoGen.count:12); const [gen,setGen]=useState(false);
+  const [src,setSrc]=useState({code:"",pin:""}); const [showCopy,setShowCopy]=useState(false);
+  async function load(){
+    try { const r=await rpc("kv_host_get",{p_code:host.code,p_pin:host.pin}); if(!r.ok){ flash(r.error); onOut(); return; }
+      setG(r); setTitle(r.title); const base=(r.questions||[]).map(fromServer); setQs(base); setDirty(false);
+      if(autoGen){ clearAuto&&clearAuto(); generate(base); } }
+    catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+  }
+  useEffect(()=>{ load(); },[]);
+  const setQ=(i,q)=>{ setQs(qs.map((x,k)=>k===i?q:x)); setDirty(true); };
+  async function save(){
+    setBusy(true);
+    try { const r=await rpc("kv_host_save",{p_code:host.code,p_pin:host.pin,p_title:title,p_questions:qs.map(cleanQ)});
+      if(!r.ok){ flash(r.error); setBusy(false); return false; } flash(`Salvestatud — ${r.count} küsimust ✓`); setDirty(false); setBusy(false); return true; }
+    catch(err){ flash("Ühenduse viga: "+(err.message||err)); setBusy(false); return false; }
+  }
+  async function generate(base){
+    const cur=Array.isArray(base)?base:qs;
+    if(!film.trim()&&!(autoGen&&autoGen.topic)) return flash(fkind==="film"?"Sisesta filmi nimi":"Sisesta teema");
+    const topic=film.trim()||autoGen.topic, kind=Array.isArray(base)&&autoGen?autoGen.kind:fkind, count=Array.isArray(base)&&autoGen?autoGen.count:fcount;
+    setGen(true);
+    try {
+      const r=await fetch("/api/quizzilla-film",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:host.code,pin:host.pin,title:topic,kind,count})});
+      let j; try { j=await r.json(); } catch { j={ok:false,error:"Generaator ei vastanud ("+r.status+")"}; }
+      if(!j.ok) flash(j.error||"Viga"); else { setQs([...cur,...j.questions.map(fromServer)]); setDirty(true); flash(`🦖 Lisatud ${j.questions.length} küsimust — vaata üle ja salvesta`); }
+    } catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setGen(false);
+  }
+  const [regenI,setRegenI]=useState(-1);
+  async function regen(i){
+    const topic=film.trim(); if(!topic) return flash("Kirjuta ülal generaatorisse teema või film, siis saad küsimuse asendada");
+    setRegenI(i);
+    try {
+      const r=await fetch("/api/quizzilla-film",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:host.code,pin:host.pin,title:topic,kind:fkind,count:1,avoid:qs.map(x=>x.text).slice(0,40)})});
+      let j; try { j=await r.json(); } catch { j={ok:false,error:"Generaator ei vastanud ("+r.status+")"}; }
+      if(!j.ok) flash(j.error||"Viga"); else { const nq=fromServer({...j.questions[0],time_limit:qs[i].time_limit}); setQs(cur=>cur.map((x,k)=>k===i?nq:x)); setDirty(true); flash("🔄 Küsimus asendatud — salvesta"); }
+    } catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setRegenI(-1);
+  }
+  async function copyFrom(){
+    try { const r=await rpc("kv_host_copy",{p_code:host.code,p_pin:host.pin,p_src_code:src.code,p_src_pin:src.pin});
+      if(!r.ok) return flash(r.error); setQs([...qs,...r.questions.map(fromServer)]); setDirty(true); setShowCopy(false); flash(`Kopeeritud ${r.questions.length} küsimust — salvesta`); }
+    catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+  }
+  if(!g) return e("div",{className:"card hint"},"Laen…");
+  const running = g.state!=="lobby" && g.state!=="ended";
+  return e("div",null,
+    e("div",{className:"card"},
+      e("div",{className:"row",style:{justifyContent:"space-between"}},
+        e("div",null, e("div",{className:"hint"},"Mängu kood"), e("div",{style:{fontFamily:"Fraunces",fontSize:40,fontWeight:800,letterSpacing:6,color:"var(--gold)"}},host.code)),
+        e("button",{className:"btn ghost small",onClick:onOut},"Logi välja")),
+      e("p",{className:"hint",style:{margin:"6px 0 14px"}},"Jäta kood ja juhi PIN meelde — nendega saad küsimused hiljem uuesti avada ja mängu korrata."),
+      e(Field,{label:"Mängu nimi",value:title,onChange:v=>{setTitle(v);setDirty(true);},maxLength:80}),
+      running ? e("p",{className:"hint",style:{color:"var(--gold)"}},"⚠️ Mäng käib — küsimusi saab muuta pärast lõppu.") : null,
+      e("button",{className:"btn",disabled:busy||!qs.length,onClick:async()=>{ if(running) return onTV(); if(dirty && !(await save())) return; onTV(); }},
+        running?"🎮 Ava juhipult":"🎮 Salvesta ja ava juhipult ▶")),
+
+    e("div",{className:"card"},
+      e("h3",{style:{marginBottom:6}},"✨ Genereeri küsimusi automaatselt"),
+      e("p",{className:"hint",style:{margin:"0 0 10px"}},"Filmi nimi või mis tahes teema (nt „Aasta 2026“). Küsimused lisatakse allolevasse nimekirja — muuda, kustuta või asenda 🔄 iga küsimus ja salvesta enne mängu."),
+      e("div",{className:"tabs"},
+        e("button",{className:fkind==="film"?"on":"",onClick:()=>setFkind("film")},"🎬 Film"),
+        e("button",{className:fkind==="teema"?"on":"",onClick:()=>setFkind("teema")},"💡 Teema")),
+      e(Field,{value:film,onChange:setFilm,placeholder:fkind==="film"?"nt Interstellar (2014)":"nt Aasta 2026, Eesti ajalugu, NBA",maxLength:120}),
+      e("div",{className:"row"},
+        e("select",{value:fcount,onChange:ev=>setFcount(+ev.target.value),style:{width:150}}, ...[10,12,15].map(n=>e("option",{key:n,value:n},n+" küsimust"))),
+        e("button",{className:"btn teal",style:{margin:0},disabled:gen||running,onClick:()=>generate()},gen?"Quizzilla mõtleb… 🦖":"Genereeri ✨"))),
+
+    e("div",{className:"card"},
+      e("div",{className:"row",style:{justifyContent:"space-between",marginBottom:12}},
+        e("h3",null,`Küsimused (${qs.length})`),
+        e("button",{className:"btn ghost small",onClick:()=>setShowCopy(!showCopy)},"📋 Too teisest mängust")),
+      showCopy ? e("div",{className:"qedit"},
+        e("div",{className:"hint",style:{marginBottom:8}},"Kasuta uuesti varasema mängu küsimusi (vajad selle koodi ja juhi PIN-i)."),
+        e("div",{className:"row"},
+          e("input",{placeholder:"Kood",value:src.code,inputMode:"numeric",onChange:ev=>setSrc({...src,code:digits(ev.target.value,6)})}),
+          e("input",{placeholder:"PIN",value:src.pin,inputMode:"numeric",onChange:ev=>setSrc({...src,pin:digits(ev.target.value,4)})}),
+          e("button",{className:"btn small",onClick:copyFrom},"Too"))) : null,
+      ...qs.map((q,i)=>e(QEdit,{key:i,q,i,n:qs.length,set:nq=>setQ(i,nq),regen:film.trim()?()=>regen(i):null,regenBusy:regenI===i,
+        del:()=>{ setQs(qs.filter((_,k)=>k!==i)); setDirty(true); },
+        move:d=>{ const a=[...qs]; const t=a[i]; a[i]=a[i+d]; a[i+d]=t; setQs(a); setDirty(true); }})),
+      e("div",{className:"tabs",style:{marginTop:6}}, e("span",{className:"hint",style:{alignSelf:"center",marginRight:4}},"+ Lisa:"),
+        ...Object.entries(TYPES).map(([k,v])=>e("button",{key:k,onClick:()=>{ setQs([...qs,blankQ(k)]); setDirty(true); }},v))),
+      e("button",{className:"btn",style:{marginTop:10},disabled:busy||running,onClick:save},busy?"Salvestan…":(dirty?"💾 Salvesta muudatused":"💾 Salvestatud ✓")))
+  );
+}
+
+/* ================= TELERIVAADE (ainult ekraan, juhtimine käib telefonist) ================= */
+function Display({code,onExit}){
+  const host={code}; const [s,setS]=useState(null); const [err,setErr]=useState(""); const since=useRef(0);
+  usePoll(async()=>{
+    const r=await rpc("kv_state",{p_code:host.code,p_player:null,p_token:null,p_since:since.current});
+    if(!r.ok){ setErr(r.error); return; } setErr("");
+    (r.reactions||[]).forEach(x=>{ if(x.id>since.current){ since.current=x.id; spawnReaction(x); } });
+    setS(r);
+  },1000,[host.code]);
+  const cd=useCountdown(s&&s.remaining_ms, s&&(s.state+s.idx+(s.paused?'p':'')));
+  const left = s&&s.paused ? s.remaining_ms : cd;
+  if(!s) return e("div",{className:"hint",style:{textAlign:"center",padding:60,fontSize:24}},err||"Laen…");
+  const q=s.question, isLast=s.idx+1>=s.total;
+  let body;
+
+  if(s.state==="lobby"){
+    body=e("div",{style:{textAlign:"center"}},
+      e("h2",{style:{fontSize:"clamp(30px,3.5vw,56px)",marginBottom:"2vh"}},s.title),
+      e("div",{style:{display:"inline-flex",alignItems:"center",gap:"3vw",background:"var(--cream)",color:"var(--ink)",borderRadius:28,padding:"2vh 3vw",marginBottom:"3vh"}},
+        e("img",{src:"https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data="+encodeURIComponent(joinLink(host.code)),alt:"QR",style:{width:"clamp(120px,14vw,260px)",height:"clamp(120px,14vw,260px)",borderRadius:12}}),
+        e("div",null,
+          e("div",{style:{fontWeight:900,fontSize:"clamp(16px,1.6vw,26px)"}},"Skanni QR või mine ",e("b",null,"beebibet.ee/quizzilla")),
+          e("div",{style:{fontFamily:"Fraunces",fontWeight:800,fontSize:"clamp(60px,9vw,160px)",letterSpacing:"0.12em",lineHeight:1.1}},host.code))),
+      e("div",{className:"hint",style:{fontSize:20,marginBottom:16}},`${s.player_count} mängijat · ${s.total} küsimust`),
+      e("div",{className:"chips"}, ...(s.players||[]).map(p=>e("div",{key:p.id,className:"chip",style:{fontSize:"clamp(18px,1.8vw,30px)"}},p.name))),
+      !s.player_count ? e("div",{className:"hint",style:{fontSize:22,marginTop:30}},"Ootame mängijaid… 📱 (juht alustab mängu oma telefonist)") : null);
+  }
+
+  else if(s.state==="question"){
+    const nopt=(q.options||[]).length;
+    body=e("div",null,
+      e("div",{className:"row",style:{justifyContent:"space-between",marginBottom:"2vh"}},
+        e("div",{style:{fontWeight:900,fontSize:22,color:"var(--creamSoft)"}},`Küsimus ${s.idx+1} / ${s.total} · ${TYPES[q.qtype]}`),
+        e("div",{style:{fontWeight:900,fontSize:22}},`📥 ${s.answered} / ${s.player_count} vastanud`)),
+      e("div",{className:"row",style:{gap:"2vw",alignItems:"stretch",marginBottom:"3vh"}},
+        e(Timer,{ms:left,total:q.time_limit,size:150}),
+        e("div",{className:"qbox tvq",style:{flex:1,display:"flex",alignItems:"center",justifyContent:"center"}},q.text)),
+      q.image_url ? e("div",{style:{textAlign:"center",marginBottom:"3vh"}},e("img",{src:q.image_url,style:{maxHeight:"34vh",maxWidth:"100%",borderRadius:20}})) : null,
+      q.qtype==="number"
+        ? e("div",{className:"qbox",style:{background:"var(--night2)",color:"var(--cream)",fontSize:"clamp(24px,2.6vw,44px)"}},"🔢 Arva number telefonis!", q.num_min!=null&&q.num_max!=null?e("div",{className:"hint",style:{fontSize:22,marginTop:8}},`vahemik ${fmtNum(q.num_min)} – ${fmtNum(q.num_max)} · lähim võidab`):null)
+        : e("div",{className:"grid2",style:{gridTemplateColumns:nopt>4?"1fr 1fr 1fr":"1fr 1fr"}}, ...(q.options||[]).map((o,i)=>e("div",{key:i,className:"opt tvopt",style:{background:optColor(i)}},e("span",{className:"sym"},SYMS[i]),o))));
+  }
+
+  else if(s.state==="reveal"){
+    const rv=s.reveal||{}; const counts=rv.counts||[]; const mx=Math.max(1,...counts);
+    const isWin=i=> q.qtype==="kes" ? (rv.winners||[]).includes(i) : rv.correct===i;
+    body=e("div",null,
+      e("div",{style:{fontWeight:900,fontSize:22,color:"var(--creamSoft)",marginBottom:"1.5vh"}},`Küsimus ${s.idx+1} / ${s.total}`),
+      e("div",{className:"qbox",style:{fontSize:"clamp(22px,2.4vw,40px)",marginBottom:"3vh"}},q.text),
+      q.qtype==="number" ? e("div",{style:{textAlign:"center"}},
+          e("div",{className:"hint",style:{fontSize:24}},"Õige vastus"),
+          e("div",{style:{fontFamily:"Fraunces",fontWeight:800,fontSize:"clamp(70px,10vw,170px)",color:"var(--gold)",lineHeight:1.05}},fmtNum(rv.num_answer)),
+          e("div",{className:"hint",style:{fontSize:20,marginBottom:20}},`keskmine pakkumine: ${fmtNum(rv.avg)}`),
+          e("div",{style:{maxWidth:700,margin:"0 auto"}}, ...(rv.closest||[]).map((c,k)=>e("div",{key:k,className:"lb",style:{animationDelay:k*.15+"s"}},
+            e("span",{className:"rk"},k===0?"🎯":k+1), e("span",{className:"nm",style:{fontSize:24}},c.name), e("span",{className:"sc"},fmtNum(c.value)), e("span",{className:"delta"},"+"+(c.points||0))))))
+      : e("div",null,
+          e("div",{style:{display:"flex",gap:"2vw",alignItems:"flex-end",height:"26vh",marginBottom:"2vh",padding:"0 4vw"}},
+            ...counts.map((c,i)=>e("div",{key:i,style:{flex:1,height:"100%",display:"flex",flexDirection:"column",justifyContent:"flex-end",alignItems:"center",opacity:isWin(i)?1:.35}},
+              e("div",{style:{fontWeight:900,fontSize:30,marginBottom:6}},(isWin(i)?"✓ ":"")+c),
+              e("div",{className:"bar",style:{width:"100%",background:optColor(i),height:(8+92*c/mx)+"%"}})))),
+          e("div",{className:"grid2",style:{gridTemplateColumns:counts.length>4?"1fr 1fr 1fr":"1fr 1fr"}}, ...(q.options||[]).map((o,i)=>e("div",{key:i,className:"opt tvopt"+(isWin(i)?"":" dim"),style:{background:optColor(i)}},e("span",{className:"sym"},isWin(i)?"✓":SYMS[i]),o)))),
+      rv.fastest ? e("div",{style:{textAlign:"center",fontWeight:900,fontSize:26,marginTop:"3vh"}},`⚡ Kiireim õige: ${rv.fastest.name} (${(rv.fastest.ms/1000).toFixed(2).replace(".",",")} s)`) : null);
+  }
+
+  else if(s.state==="board"){
+    const b=s.board||[];
+    body=e("div",{style:{maxWidth:1000,margin:"0 auto"}},
+      s.leader_changed && b[0] ? e("div",{className:"banner"},`👑 Uus liider: ${b[0].name}!`) : null,
+      e("h2",{style:{fontSize:"clamp(28px,3vw,48px)",textAlign:"center",marginBottom:"3vh"}},`Edetabel · ${s.idx+1}/${s.total}`),
+      ...b.map((p,k)=>{
+        const mv = p.prev_rank ? p.prev_rank - p.rank : 0;
+        return e("div",{key:p.id,className:"lb",style:{animationDelay:k*.08+"s",fontSize:"clamp(20px,2vw,32px)",background:k===0?"rgba(166,226,46,.18)":null}},
+          e("span",{className:"rk"},k===0?"👑":p.rank),
+          e("span",{className:"nm"},p.name, p.streak>=2?e("span",{style:{marginLeft:10,fontSize:"0.8em"}},"🔥"+p.streak):null,
+            mv>0?e("span",{className:"delta"},"▲"+mv):mv<0?e("span",{className:"delta neg"},"▼"+(-mv)):null),
+          p.last_points ? e("span",{className:"delta"+(p.last_points<0?" neg":"")},(p.last_points>0?"+":"")+p.last_points+(p.last_joker?" 🎲":"")) : null,
+          e("span",{className:"sc"},fmtNum(p.score)));
+      }));
+  }
+
+  else if(s.state==="ended"){
+    body=e(Podium,{s});
+  }
+
+  return e("div",null,
+    e("div",{className:"row",style:{justifyContent:"space-between"}},
+      e(Logo,{tv:true}),
+      e("div",{style:{fontWeight:900,color:"var(--creamSoft)",fontSize:18}},"beebibet.ee/quizzilla · ",e("span",{style:{color:"var(--gold)"}},host.code))),
+    body,
+    s.paused ? e("div",{style:{position:"fixed",inset:0,background:"rgba(14,26,20,.82)",zIndex:130,display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column"}},
+      e("div",{style:{fontSize:"12vw"}},"⏸"), e("div",{className:"brand",style:{fontSize:"4vw",color:"var(--gold)"}},"Paus")) : null,
+    e("div",{className:"ctrl",style:{background:"none",opacity:.35}},
+      e("button",{className:"btn ghost small",onClick:()=>{ try{ document.documentElement.requestFullscreen(); }catch(e){} }},"⛶ Täisekraan"),
+      e("button",{className:"btn ghost small",onClick:onExit},"✕"))
+  );
+}
+
+/* ================= PULT (juhi telefon) ================= */
+function Remote({host,flash,onEdit,onOut}){
+  const [s,setS]=useState(null); const [qs,setQs]=useState([]); const [busy,setBusy]=useState(false); const [copied,setCopied]=useState(false);
+  const loadQs=async()=>{ try { const r=await rpc("kv_host_get",{p_code:host.code,p_pin:host.pin}); if(r.ok) setQs(r.questions||[]); else { flash(r.error); onOut(); } } catch(e){} };
+  useEffect(()=>{ loadQs(); },[]);
+  usePoll(async()=>{ const r=await rpc("kv_state",{p_code:host.code,p_player:null,p_token:null,p_since:2147483647}); if(r.ok) setS(r); },1000,[host.code]);
+  const cd=useCountdown(s&&s.remaining_ms, s&&(s.state+s.idx+(s.paused?'p':'')));
+  const left = s&&s.paused ? s.remaining_ms : cd;
+  async function act(a,arg){
+    setBusy(true); if(navigator.vibrate) navigator.vibrate(20);
+    try { const r=await rpc("kv_host_action",{p_code:host.code,p_pin:host.pin,p_action:a,p_arg:arg||null}); if(!r.ok) flash(r.error);
+      const st=await rpc("kv_state",{p_code:host.code,p_player:null,p_token:null,p_since:2147483647}); if(st.ok) setS(st); }
+    catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setBusy(false);
+  }
+  if(!s) return e("div",{className:"card hint"},"Laen…");
+  const tvLink=`https://beebibet.ee/quizzilla?tv=${host.code}`;
+  const Q = s.idx>=0 ? qs[s.idx] : null; const isLast=s.idx+1>=s.total;
+  const B=(label,onClick,cls,dis)=>e("button",{className:"btn "+(cls||""),disabled:busy||dis,onClick},label);
+  const correctText = q => !q ? "" : q.qtype==="valik" ? `${SYMS[q.correct]}: ${q.answers[q.correct]}` : q.qtype==="oigevale" ? (q.correct===0?"Õige":"Vale") : q.qtype==="number" ? fmtNum(q.num_answer) : "enamuse hääl";
+  const stateLabel = {lobby:"🟡 Ootab mängijaid",question:s.paused?"⏸ Paus":"🔴 Küsimus käib",reveal:"✅ Vastus näidatud",board:"🏆 Edetabel",ended:"🏁 Mäng läbi"}[s.state];
+  let ctl;
+  if(s.state==="lobby") ctl=e("div",null,
+    e("div",{className:"chips",style:{justifyContent:"flex-start",marginBottom:14}}, ...(s.players||[]).map(p=>e("div",{key:p.id,className:"chip",style:{fontSize:15,cursor:"pointer"},onClick:()=>{ if(confirm("Eemalda "+p.name+"?")) act("kick",p.id); }},p.name+" ✕"))),
+    !s.player_count?e("p",{className:"hint"},"Mängijad liituvad telerist QR-koodi või koodiga "+host.code+"."):null,
+    B(`▶ Alusta (${s.player_count} mängijat)`,()=>act("next"),"",!s.total));
+  else if(s.state==="question") ctl=e("div",null,
+    e("div",{className:"row",style:{justifyContent:"center",gap:20,margin:"6px 0 14px"}}, e(Timer,{ms:left,total:Q?Q.time_limit:20,size:90}),
+      e("div",{style:{fontWeight:900,fontSize:22}},`📥 ${s.answered} / ${s.player_count}`)),
+    s.paused ? B("▶ Jätka",()=>act("resume"),"teal") : B("⏸ Paus",()=>act("pause"),"ghost"),
+    B("⏭ Lõpeta küsimus ja näita vastust",()=>act("reveal")));
+  else if(s.state==="reveal") ctl=e("div",null,
+    B("🏆 Näita edetabelit",()=>act("board")),
+    B(isLast?"🏁 Lõpptulemused":"⏭ Järgmine küsimus (jäta edetabel vahele)",()=>act("next"),"ghost"));
+  else if(s.state==="board") ctl=e("div",null, B(isLast?"🏁 Lõpptulemused 🏆":"▶ Järgmine küsimus",()=>act("next")));
+  else ctl=e("div",null,
+    B("🔁 Mängi uuesti (samad küsimused)",()=>{ if(confirm("Punktid nullitakse, mängijad jäävad. Jätka?")) act("restart"); }),
+    B("✏️ Muuda küsimusi",onEdit,"ghost"));
+  return e("div",null,
+    e("div",{className:"card"},
+      e("div",{className:"row",style:{justifyContent:"space-between"}},
+        e("div",null, e("div",{className:"hint"},"🎮 Juhipult · kood"), e("div",{style:{fontFamily:"Fraunces",fontSize:36,fontWeight:800,letterSpacing:5,color:"var(--gold)"}},host.code)),
+        e("div",{style:{textAlign:"right",fontWeight:900}},stateLabel, s.idx>=0?e("div",{className:"hint"},`küsimus ${Math.min(s.idx+1,s.total)}/${s.total}`):null)),
+      s.state==="lobby" ? e("div",{className:"qedit",style:{marginTop:12,marginBottom:0}},
+        e("div",{style:{fontWeight:900,marginBottom:4}},"📺 Teler: ava ",e("span",{style:{color:"var(--gold)"}},"beebibet.ee/quizzilla")," → „Telerivaade“ → kood ",host.code),
+        e("div",{className:"hint",style:{wordBreak:"break-all"}},"või otselink: "+tvLink),
+        e("button",{className:"btn ghost small",style:{marginTop:8},onClick:()=>{ try{navigator.clipboard.writeText(tvLink);}catch(e){} setCopied(true); setTimeout(()=>setCopied(false),1500); }},copied?"Kopeeritud ✓":"Kopeeri teleri link")) : null),
+    Q && s.state!=="lobby" && s.state!=="ended" ? e("div",{className:"card"},
+      e("div",{className:"hint"},TYPES[Q.qtype]),
+      e("div",{style:{fontFamily:"Fraunces",fontSize:20,fontWeight:600,margin:"4px 0 8px"}},Q.text),
+      e("div",{style:{fontWeight:900,color:"var(--ok)"}},"✓ Õige: "+correctText(Q)),
+      s.state!=="question" && s.reveal && s.reveal.fastest ? e("div",{className:"hint"},`⚡ Kiireim: ${s.reveal.fastest.name}`) : null) : null,
+    e("div",{className:"card"}, ctl),
+    (s.board||[]).length ? e("div",{className:"card"}, e("h3",{style:{marginBottom:10}},"Edetabel"),
+      ...(s.board||[]).slice(0,10).map(p=>e("div",{key:p.id,className:"row",style:{justifyContent:"space-between",fontWeight:800,padding:"4px 0"}},
+        e("span",null,`${p.rank}. ${p.name}`+(p.streak>=2?` 🔥${p.streak}`:"")), e("span",null,fmtNum(p.score))))) : null,
+    s.state!=="lobby"&&s.state!=="ended" ? e("button",{className:"btn ghost",disabled:busy,onClick:()=>{ if(confirm("Lõpeta mäng kohe ja näita tulemusi?")) act("end"); }},"⏹ Lõpeta mäng") : null,
+    s.state==="lobby" ? e("button",{className:"btn ghost",onClick:onEdit},"✏️ Muuda küsimusi") : null
+  );
+}
+
+/* Dramaatiline poodium: 3. → 2. → trummipõrin → 1. + konfetti → auhinnad */
+function Podium({s}){
+  const [step,setStep]=useState(0);
+  const b=s.board||[];
+  useEffect(()=>{
+    const ts=[setTimeout(()=>setStep(1),1200),setTimeout(()=>setStep(2),3400),setTimeout(()=>setStep(3),5600),
+      setTimeout(()=>{ setStep(4); confetti(160); },9000),setTimeout(()=>setStep(5),11500)];
+    return ()=>ts.forEach(clearTimeout);
+  },[]);
+  const col=(p,place,h,show,bg)=>e("div",{className:"pcol"+(show?" show":"")},
+    p?e("div",{className:"pname"},(place===1?"👑 ":"")+p.name):null,
+    p?e("div",{className:"pscore"},fmtNum(p.score)+" p"):null,
+    e("div",{className:"pblock",style:{height:h,background:bg}},place));
+  const aw=s.awards||{};
+  const list=[
+    ["⚡","Kiireim käsi",aw.fastest,v=>`keskm. ${String(v).replace(".",",")} s`],
+    ["🔥","Seeriakuningas",aw.streak,v=>`${v} õiget järjest`],
+    ["🚀","Suurim tõus",aw.comeback,v=>`+${v} kohta`],
+    ["🎲","Jokkerimeister",aw.joker,v=>`+${v} ühe vastusega`],
+    ["🎯","Täpsuskütt",aw.sharp,v=>`${v} õiget`],
+  ].filter(x=>x[2]);
+  return e("div",null,
+    e("h2",{style:{textAlign:"center",fontSize:"clamp(30px,3.5vw,56px)"}},s.title," — tulemused"),
+    step===3 ? e("div",{className:"drum",style:{marginTop:"2vh"}},"🥁 Ja Quizzilla kuningas on…") : e("div",{style:{height:"clamp(40px,5vw,80px)"}}),
+    e("div",{className:"podium",style:step>=5?{height:"34vh"}:null},
+      col(b[1],2,step>=5?"14vh":"22vh",step>=2,"#C9D4C2"),
+      col(b[0],1,step>=5?"20vh":"32vh",step>=4,"var(--gold)"),
+      col(b[2],3,step>=5?"10vh":"15vh",step>=1,"#D98A4E")),
+    step>=5 ? e("div",{className:"awards"}, ...list.map(([em,t,x,f],k)=>e("div",{key:t,className:"award",style:{animationDelay:k*.25+"s"}},
+      e("div",{className:"em"},em), e("div",{className:"t"},t), e("div",{className:"n"},x.name), e("div",{className:"hint"},f(x.value))))) : null,
+    step>=5 && b.length>3 ? e("div",{style:{maxWidth:800,margin:"24px auto 0"}}, ...b.slice(3).map(p=>e("div",{key:p.id,className:"lb"},e("span",{className:"rk"},p.rank),e("span",{className:"nm"},p.name),e("span",{className:"sc"},fmtNum(p.score))))) : null
+  );
+}
+
+/* ================= MÄNGIJA (telefon) ================= */
+function Join({flash,initialCode,onIn}){
+  const saved=loadJ(localStorage,PLS)||{};
+  const [code,setCode]=useState(initialCode||saved.code||""); const [name,setName]=useState(saved.name||""); const [busy,setBusy]=useState(false);
+  async function go(){
+    if(!/^\d{6}$/.test(code)) return flash("Kood on 6 numbrit");
+    if(!name.trim()) return flash("Sisesta nimi");
+    setBusy(true);
+    const tokens=saved.tokens||{}; const token=tokens[code]||newToken();
+    try { const r=await rpc("kv_join",{p_code:code,p_name:name.trim(),p_token:token});
+      if(!r.ok) flash(r.error);
+      else { const sess={code,name:r.name,player_id:r.player_id,token}; saveJ(localStorage,PLS,{...sess,tokens:{...tokens,[code]:token}}); if(r.rejoined) flash("Tere tagasi, "+r.name+"! Punktid on alles 👍"); onIn(sess); } }
+    catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setBusy(false);
+  }
+  return e("div",{className:"card"},
+    e("h2",{style:{fontSize:24,marginBottom:16}},"Liitu mänguga"),
+    e(Field,{label:"Kood telekast",value:code,onChange:v=>setCode(digits(v,6)),inputMode:"numeric",big:true,placeholder:"000000"}),
+    e(Field,{label:"Sinu nimi",value:name,onChange:setName,maxLength:20,placeholder:"nt Jarmo"}),
+    e("button",{className:"btn",disabled:busy,onClick:go},busy?"Liitun…":"Mängima! 🎉"),
+    e("p",{className:"hint",style:{margin:"6px 0 0"}},"Kui telefon värskendab või aku saab tühjaks, tule tagasi sama nimega samast telefonist — punktid jäävad alles."));
+}
+
+function ReactBar({sess}){
+  const send=async em=>{ try { await rpc("kv_react",{p_code:sess.code,p_player:sess.player_id,p_token:sess.token,p_emoji:em}); } catch(e){} if(navigator.vibrate) navigator.vibrate(15); };
+  return e("div",{className:"reactbar"}, ...EMOJIS.map(em=>e("button",{key:em,onClick:()=>send(em)},em)));
+}
+
+function Play({sess,flash,onOut}){
+  const [s,setS]=useState(null); const [joker,setJoker]=useState(false); const [sent,setSent]=useState(null); const [num,setNum]=useState("");
+  usePoll(async()=>{
+    const r=await rpc("kv_state",{p_code:sess.code,p_player:sess.player_id,p_token:sess.token,p_since:0});
+    if(!r.ok){ flash(r.error); return; }
+    if(r.kicked){ flash("Sind eemaldati mängust"); onOut(); return; }
+    setS(r);
+  },1000,[sess.code]);
+  const qkey=s?(s.idx+":"+s.state):"";
+  useEffect(()=>{ if(s&&s.state==="question"){ setJoker(false); setSent(null); const q=s.question; setNum(q.num_min!=null&&q.num_max!=null?String(Math.round((+q.num_min + +q.num_max)/2)):""); } },[s&&s.idx, s&&s.state==="question"]);
+  const cdl=useCountdown(s&&s.remaining_ms, qkey+(s&&s.paused?"p":""));
+  const left = s&&s.paused ? s.remaining_ms : cdl;
+  if(!s) return e("div",{className:"card hint"},"Laen…");
+  const me=s.me||{}; const q=s.question;
+  async function answer(choice,numv){
+    if(sent!=null) return; setSent({choice,num:numv});
+    if(navigator.vibrate) navigator.vibrate(30);
+    try { const r=await rpc("kv_answer",{p_code:sess.code,p_player:sess.player_id,p_token:sess.token,p_choice:choice,p_num:numv,p_joker:joker}); if(!r.ok){ flash(r.error); if(!/juba/.test(r.error)) setSent(null); } }
+    catch(err){ flash("Ühenduse viga: "+(err.message||err)); setSent(null); }
+  }
+  const head=e("div",{className:"row",style:{justifyContent:"space-between",marginBottom:12,fontWeight:900}},
+    e("span",null,"👤 "+(me.name||sess.name)), e("span",null,fmtNum(me.score||0)+" p · #"+(me.rank||"–")),
+    me.streak>=2?e("span",null,"🔥"+me.streak):null);
+  let body;
+  if(s.state==="lobby"){
+    body=e("div",{className:"card",style:{textAlign:"center"}},
+      e("div",{style:{fontSize:56}},"✅"), e("h2",{style:{fontSize:24,margin:"6px 0"}},"Oled sees!"),
+      e("p",{className:"hint"},"Vaata telerit — mäng algab kohe. Seniks võid emotsioone saata 👇"), e(ReactBar,{sess}));
+  } else if(s.state==="question"){
+    const done=me.answered||sent!=null;
+    if(s.paused){
+      body=e("div",{className:"card",style:{textAlign:"center"}}, e("div",{style:{fontSize:64}},"⏸"), e("h2",{style:{fontSize:24}},"Paus"), e("p",{className:"hint"},"Juht peatas mängu — aeg seisab."), e(ReactBar,{sess}));
+    } else if(done){
+      body=e("div",{className:"card",style:{textAlign:"center"}},
+        e(Timer,{ms:left,total:q.time_limit,size:80}),
+        e("h2",{style:{fontSize:24,margin:"10px 0 6px"}},"Vastus lukus 🔒"),
+        (me.my_joker||(sent&&joker))?e("p",{style:{color:"var(--gold)",fontWeight:900}},"🎲 Topelt-joker mängus!"):null,
+        e("p",{className:"hint"},"Ootame teisi…"), e(ReactBar,{sess}));
+    } else {
+      const opts=q.options||[];
+      body=e("div",null,
+        e("div",{className:"row",style:{marginBottom:12,gap:12}}, e(Timer,{ms:left,total:q.time_limit,size:64}),
+          e("div",{style:{fontFamily:"Fraunces",fontWeight:600,fontSize:19,lineHeight:1.3}},q.text)),
+        !me.joker_used ? e("div",{className:"joker"+(joker?" on":""),onClick:()=>setJoker(!joker)},"🎲 Topelt-joker ",joker?"SEES: õige ×2, vale −300":"(1× mängus) — puuduta") : null,
+        q.qtype==="number" ? e("div",{className:"card"},
+            q.num_min!=null&&q.num_max!=null ? e("input",{type:"range",min:q.num_min,max:q.num_max,step:"any",value:num||0,onChange:ev=>setNum(String(Math.round(+ev.target.value))),style:{padding:0,marginBottom:12,accentColor:"#A6E22E"}}) : null,
+            e("input",{className:"big",inputMode:"decimal",value:num,onChange:ev=>setNum(ev.target.value.replace(/[^\d.,-]/g,"")),placeholder:"?"}),
+            e("button",{className:"btn",style:{marginTop:12},onClick:()=>{ const v=Number(String(num).replace(",",".")); if(num===""||isNaN(v)) return flash("Sisesta number"); answer(null,v); }},"Lukusta 🔒"))
+          : e("div",{className:"grid2",style:{gridTemplateColumns:opts.length>4?"1fr 1fr":"1fr 1fr"}}, ...opts.map((o,i)=>e("button",{key:i,className:"opt",style:{background:optColor(i),minHeight:opts.length>4?70:110,fontSize:opts.length>4?15:17},onClick:()=>answer(i,null)},e("span",{className:"sym"},SYMS[i]),o))));
+    }
+  } else if(s.state==="reveal"||s.state==="board"){
+    const ok=me.last_correct, pts=me.last_points||0;
+    const ansd = me.answered;
+    body=e("div",{className:"card",style:{textAlign:"center",borderColor:ok?"var(--ok)":"var(--bad)"}},
+      e("div",{style:{fontSize:64}}, !ansd?"😴":ok?"✅":"❌"),
+      e("div",{className:"bigres",style:{color:ok?"var(--ok)":"var(--bad)"}}, !ansd?"Ei vastanud":ok?(q.qtype==="kes"?"Enamusega!":q.qtype==="number"?"Täpne!":"Õige!"):(q.qtype==="number"&&pts>0?"Lähedal!":"Vale")),
+      e("div",{style:{fontFamily:"Fraunces",fontSize:36,fontWeight:800,margin:"6px 0"}},(pts>0?"+":"")+pts+" p"),
+      me.last_joker ? e("div",{style:{color:"var(--gold)",fontWeight:900}},ok?"🎲 Joker tabas — punktid ×2!":"🎲 Joker põrus — −300") : null,
+      ok && me.streak>=2 ? e("div",{style:{fontWeight:900,marginTop:6}},`🔥 ${me.streak} järjest — järgmine kordaja ×${(1+0.1*Math.min(me.streak,5)).toFixed(1).replace(".",",")}`) : null,
+      e("div",{className:"hint",style:{fontSize:16,marginTop:10}},`Oled ${me.rank}. kohal · ${fmtNum(me.score)} p`),
+      e(ReactBar,{sess}));
+  } else if(s.state==="ended"){
+    const aw=s.awards||{}; const mine=[["⚡ Kiireim käsi",aw.fastest],["🔥 Seeriakuningas",aw.streak],["🚀 Suurim tõus",aw.comeback],["🎲 Jokkerimeister",aw.joker],["🎯 Täpsuskütt",aw.sharp]].filter(x=>x[1]&&x[1].name===me.name);
+    body=e("div",{className:"card",style:{textAlign:"center"}},
+      e("div",{style:{fontSize:64}},me.rank===1?"🏆":me.rank===2?"🥈":me.rank===3?"🥉":"🎉"),
+      e("div",{className:"bigres"},me.rank+". koht"),
+      e("div",{className:"hint",style:{fontSize:18}},fmtNum(me.score)+" punkti"),
+      mine.length?e("div",{style:{marginTop:14}},...mine.map(x=>e("div",{key:x[0],className:"chip",style:{display:"inline-block",margin:4,fontSize:15}},x[0]))):null,
+      e("p",{className:"hint",style:{marginTop:14}},"Vaata telerist poodiumit! 👀"), e(ReactBar,{sess}));
+  }
+  return e("div",null, head, body,
+    e("button",{className:"btn ghost",style:{marginTop:20,fontSize:14},onClick:()=>{ if(confirm("Lahku mängust? Sama nimega saad samast telefonist tagasi tulla.")) onOut(); }},"Lahku"));
+}
+
+function TvJoin({flash,onOpen}){
+  const [code,setCode]=useState("");
+  return e("div",{className:"card"},
+    e("h2",{style:{fontSize:24,marginBottom:10}},"📺 Telerivaade"),
+    e("p",{className:"hint",style:{marginTop:0}},"Ava see leht teleri/arvuti brauseris. Juht juhib mängu oma telefonist (🎮 juhipult)."),
+    e(Field,{label:"Mängu kood",value:code,onChange:v=>setCode(digits(v,6)),inputMode:"numeric",big:true,placeholder:"000000"}),
+    e("button",{className:"btn",onClick:()=>{ if(!/^\d{6}$/.test(code)) return flash("Kood on 6 numbrit"); onOpen(code); }},"Ava telerivaade ▶"));
+}
+
+/* ================= APP ================= */
+function App(){
+  const params=new URLSearchParams(location.search);
+  const urlCode=digits(params.get("kood")||"",6);
+  const urlTv=digits(params.get("tv")||"",6);
+  const savedP=loadJ(localStorage,PLS); const savedH=loadJ(sessionStorage,HSS);
+  const initialView = urlTv ? "display" : urlCode ? (savedP&&savedP.code===urlCode&&savedP.player_id?"play":"join")
+    : savedH&&savedH.view ? savedH.view : savedP&&savedP.player_id ? "play" : "home";
+  const [view,setView]=useState(initialView);
+  const [host,setHost]=useState(savedH&&savedH.code?savedH:null);
+  const [sess,setSess]=useState(savedP&&savedP.player_id?savedP:null);
+  const [tvCode,setTvCode]=useState(urlTv||"");
+  const [toast,setToast]=useState("");
+  const flash=m=>{ setToast(m); clearTimeout(flash.t); flash.t=setTimeout(()=>setToast(""),3200); };
+  const [autoGen,setAutoGen]=useState(null);
+  const goHost=(h,v)=>{ const x={...h,view:v}; setHost(x); saveJ(sessionStorage,HSS,x); setView(v); };
+  useEffect(()=>{ document.getElementById("app").className = view==="display" ? "tv" : ""; },[view]);
+  const home=()=>{ if(view==="display") return; setView("home"); };
+
+  let body;
+  if(view==="home") body=e(Home,{go:setView});
+  else if(view==="create") body=e(Create,{flash,onHost:(h,ag)=>{ setAutoGen(ag); goHost(h,"editor"); }});
+  else if(view==="hostlogin") body=e(HostLogin,{flash,onHost:h=>goHost(h,"editor")});
+  else if(view==="editor"&&host) body=e(Editor,{host,flash,autoGen,clearAuto:()=>setAutoGen(null),onTV:()=>goHost(host,"remote"),onOut:()=>{ saveJ(sessionStorage,HSS,null); setHost(null); setView("home"); }});
+  else if(view==="remote"&&host) body=e(Remote,{host,flash,onEdit:()=>goHost(host,"editor"),onOut:()=>{ saveJ(sessionStorage,HSS,null); setHost(null); setView("home"); }});
+  else if(view==="tvjoin") body=e(TvJoin,{flash,onOpen:c=>{ setTvCode(c); history.replaceState(null,"","?tv="+c); setView("display"); }});
+  else if(view==="display"&&tvCode) body=e(Display,{code:tvCode,onExit:()=>{ history.replaceState(null,"",location.pathname); setTvCode(""); setView("home"); }});
+  else if(view==="join") body=e(Join,{flash,initialCode:urlCode,onIn:s=>{ setSess(s); setView("play"); }});
+  else if(view==="play"&&sess) body=e(Play,{sess,flash,onOut:()=>{ const p=loadJ(localStorage,PLS)||{}; saveJ(localStorage,PLS,{tokens:p.tokens,name:p.name,code:p.code}); setSess(null); setView("join"); }});
+  else body=e(Home,{go:setView});
+
+  return e(React.Fragment,null,
+    toast?e("div",{className:"toast"},toast):null,
+    view==="display"?null:e(Logo,{onClick:home}),
+    body);
+}
+ReactDOM.createRoot(document.getElementById("app")).render(e(App));
+</script>
+</body>
+</html>
