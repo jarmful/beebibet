@@ -1,4 +1,4 @@
-// Quizzilla — filmiõhtu küsimuste genereerimine tehisintellektiga.
+// Quizzilla — küsimuste automaatne genereerimine (film või mis tahes teema) tehisintellektiga.
 // Vercel serverless funktsioon. Võti EI ole koodis — lisa Vercelis
 // (Project → Settings → Environment Variables) üks neist:
 //   OPENAI_API_KEY   (kasutab vaikimisi mudelit gpt-4o-mini)
@@ -24,10 +24,11 @@ module.exports = async (req, res) => {
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   const { code, pin, title } = body || {};
+  const kind = body && body.kind === "teema" ? "teema" : "film";
   const count = Math.min(15, Math.max(5, parseInt(body && body.count, 10) || 12));
   const movie = String(title || "").trim().slice(0, 120);
   if (!/^\d{6}$/.test(String(code || "")) || !/^\d{4}$/.test(String(pin || ""))) return res.status(400).json({ ok: false, error: "Vigane kood või PIN" });
-  if (!movie) return res.status(400).json({ ok: false, error: "Sisesta filmi nimi" });
+  if (!movie) return res.status(400).json({ ok: false, error: "Sisesta filmi nimi või teema" });
 
   // Juhi PIN-i kontroll Supabase'is
   try {
@@ -42,10 +43,16 @@ module.exports = async (req, res) => {
     return res.status(502).json({ ok: false, error: "Supabase ei vasta" });
   }
 
-  const prompt = `Koosta ${count} valikvastustega viktoriiniküsimust filmi "${movie}" kohta, mida sõbrad mängivad kohe pärast filmi vaatamist.
+  const prompt = kind === "film"
+    ? `Koosta ${count} valikvastustega viktoriiniküsimust filmi "${movie}" kohta, mida sõbrad mängivad kohe pärast filmi vaatamist.
 Sega: süžee, tegelased, tsitaadid ("Kes ütles…"), detailid, lõpp. Raskus: keskmine, lõbus.
 Kirjuta küsimused ja vastused EESTI KEELES (tsitaadid võib jätta originaalkeelde). Igal küsimusel täpselt 4 lühikest vastust (kuni 60 märki), üks õige.
-Kui sa seda filmi ei tunne kindlalt, tagasta {"error":"tundmatu film"}.
+Kui sa seda filmi ei tunne kindlalt, tagasta {"error":"tundmatu"}.
+Vasta AINULT JSON-iga kujul: {"questions":[{"text":"...","answers":["a","b","c","d"],"correct":0}]}`
+    : `Koosta ${count} valikvastustega viktoriiniküsimust teemal "${movie}" sõprade peoõhtuks.
+Küsimused peavad olema faktiliselt täpsed ja mitmekesised; raskus segamini (kerge kuni raske), lõbus toon.
+Kirjuta küsimused ja vastused EESTI KEELES. Igal küsimusel täpselt 4 lühikest vastust (kuni 60 märki), üks õige.
+Kui teema on arusaamatu, tagasta {"error":"tundmatu"}.
 Vasta AINULT JSON-iga kujul: {"questions":[{"text":"...","answers":["a","b","c","d"],"correct":0}]}`;
 
   try {
@@ -57,7 +64,7 @@ Vasta AINULT JSON-iga kujul: {"questions":[{"text":"...","answers":["a","b","c",
         temperature: 0.7,
         response_format: { type: "json_object" },
         messages: [
-          { role: "system", content: "Sa oled filmiviktoriini koostaja. Vastad ainult kehtiva JSON-iga." },
+          { role: "system", content: "Sa oled viktoriiniküsimuste koostaja. Vastad ainult kehtiva JSON-iga." },
           { role: "user", content: prompt },
         ],
       }),
@@ -70,7 +77,7 @@ Vasta AINULT JSON-iga kujul: {"questions":[{"text":"...","answers":["a","b","c",
     let txt = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
     txt = txt.replace(/^```(json)?/i, "").replace(/```\s*$/, "").trim();
     const data = JSON.parse(txt);
-    if (data.error) return res.status(422).json({ ok: false, error: "AI ei tunne seda filmi — proovi täpsemat nime (nt koos aastaga)" });
+    if (data.error) return res.status(422).json({ ok: false, error: kind === "film" ? "AI ei tunne seda filmi — proovi täpsemat nime (nt koos aastaga)" : "AI ei saanud teemast aru — proovi täpsemalt" });
     const qs = (data.questions || [])
       .filter(q => q && q.text && Array.isArray(q.answers) && q.answers.length >= 2)
       .slice(0, 15)

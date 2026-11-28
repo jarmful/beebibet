@@ -208,30 +208,49 @@ function Home({go}){
       e("button",{className:"btn teal",onClick:()=>go("create")},"📺 Loo uus mäng (juht)"),
       e("button",{className:"btn ghost",onClick:()=>go("hostlogin")},"🔑 Ava oma mäng (kood + PIN)")),
     e("div",{className:"card"},
-      e("h3",{style:{marginBottom:10}},"Kaks moodi"),
-      e("p",{className:"hint",style:{margin:"0 0 8px"}},"📅 ",e("b",null,"Aastaülevaade"),": kirjuta ise küsimused (valikvastused, õige/vale, arva number, „Kes meist…?“ hääletus). Küsimused jäävad alles ja neid saab uuesti kasutada."),
-      e("p",{className:"hint",style:{margin:0}},"🎬 ",e("b",null,"Filmiõhtu"),": kirjuta filmi nimi ja tehisintellekt koostab 10–15 küsimust, mida saad enne mängu üle vaadata ja muuta."))
+      e("h3",{style:{marginBottom:10}},"Kaks viisi küsimusi teha"),
+      e("p",{className:"hint",style:{margin:"0 0 8px"}},"✍️ ",e("b",null,"Kirjuta ise"),": nt aastaülevaade — kirjuta ise küsimused (valikvastused, õige/vale, arva number, „Kes meist…?“ hääletus). Küsimused jäävad alles ja neid saab uuesti kasutada."),
+      e("p",{className:"hint",style:{margin:0}},"✨ ",e("b",null,"Automaatselt"),": kirjuta filmi nimi (filmiõhtu!) või mis tahes teema ja Quizzilla koostab 10–15 küsimust, mida saad enne mängu üle vaadata ja muuta."))
   );
 }
 
 function Create({flash,onHost}){
-  const [title,setTitle]=useState("Aasta "+new Date().getFullYear()+" ülevaade");
-  const [pin,setPin]=useState(""); const [mode,setMode]=useState("oma"); const [busy,setBusy]=useState(false);
+  const yr=new Date().getFullYear();
+  const [how,setHow]=useState("oma"); const [kind,setKind]=useState("film");
+  const [title,setTitle]=useState("Aasta "+yr+" ülevaade"); const [titleTouched,setTT]=useState(false);
+  const [topic,setTopic]=useState(""); const [count,setCount]=useState(12);
+  const [pin,setPin]=useState(""); const [busy,setBusy]=useState(false);
+  const autoTitle = how==="oma" ? "Aasta "+yr+" ülevaade" : (kind==="film"?"Filmiõhtu":"Quizzilla")+(topic.trim()?": "+topic.trim():"");
+  const shownTitle = titleTouched ? title : autoTitle;
   async function go(){
+    if(how==="auto" && !topic.trim()) return flash(kind==="film"?"Sisesta filmi nimi":"Sisesta teema");
     if(!/^\d{4}$/.test(pin)) return flash("Juhi PIN peab olema 4 numbrit");
     setBusy(true);
-    try { const r=await rpc("kv_create",{p_title:title,p_pin:pin,p_mode:mode}); if(!r.ok) flash(r.error); else onHost({code:r.code,pin}); }
+    try { const r=await rpc("kv_create",{p_title:shownTitle.slice(0,80),p_pin:pin,p_mode:how==="auto"?"film":"oma"});
+      if(!r.ok) flash(r.error); else onHost({code:r.code,pin}, how==="auto"?{topic:topic.trim(),kind,count}:null); }
     catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
     setBusy(false);
   }
   return e("div",{className:"card"},
-    e("h2",{style:{fontSize:24,marginBottom:16}},"Uus mäng"),
-    e("div",{className:"tabs"},
-      e("button",{className:mode==="oma"?"on":"",onClick:()=>{setMode("oma"); if(/^Filmiõhtu/.test(title)) setTitle("Aasta "+new Date().getFullYear()+" ülevaade");}},"📅 Aastaülevaade / omad küsimused"),
-      e("button",{className:mode==="film"?"on":"",onClick:()=>{setMode("film"); if(/^Aasta/.test(title)) setTitle("Filmiõhtu");}},"🎬 Filmiõhtu")),
-    e(Field,{label:"Mängu nimi",value:title,onChange:setTitle,maxLength:80}),
+    e("h2",{style:{fontSize:24,marginBottom:16}},"Uus Quizzilla"),
+    e("label",null,"Kuidas küsimused tekivad?"),
+    e("div",{className:"grid2",style:{marginBottom:16}},
+      e("button",{className:"opt",style:{background:how==="oma"?"var(--b)":"rgba(241,247,232,.08)",display:"block",textAlign:"center"},onClick:()=>setHow("oma")},
+        e("div",{style:{fontSize:30}},"✍️"),"Kirjutan ise",e("div",{style:{fontSize:12,fontWeight:700,opacity:.85,marginTop:4}},"nt aastaülevaade, sõprade küsimused")),
+      e("button",{className:"opt",style:{background:how==="auto"?"var(--a)":"rgba(241,247,232,.08)",display:"block",textAlign:"center"},onClick:()=>setHow("auto")},
+        e("div",{style:{fontSize:30}},"✨"),"Genereeri automaatselt",e("div",{style:{fontSize:12,fontWeight:700,opacity:.85,marginTop:4}},"filmist või mis tahes teemast"))),
+    how==="auto" ? e("div",null,
+      e("div",{className:"tabs"},
+        e("button",{className:kind==="film"?"on":"",onClick:()=>setKind("film")},"🎬 Film"),
+        e("button",{className:kind==="teema"?"on":"",onClick:()=>setKind("teema")},"💡 Teema")),
+      e(Field,{label:kind==="film"?"Filmi nimi (soovitavalt koos aastaga)":"Teema",value:topic,onChange:setTopic,maxLength:120,
+        placeholder:kind==="film"?"nt Interstellar (2014)":"nt Eesti ajalugu, NBA 2025, 90ndate muusika"}),
+      e("div",{className:"fld"},e("label",null,"Küsimuste arv"),
+        e("select",{value:count,onChange:ev=>setCount(+ev.target.value)}, ...[10,12,15].map(n=>e("option",{key:n,value:n},n+" küsimust")))),
+      e("p",{className:"hint",style:{marginTop:-4}},"Küsimused ilmuvad redaktorisse — saad need üle vaadata, muuta või kustutada enne mängu.")) : null,
+    e(Field,{label:"Mängu nimi",value:shownTitle,onChange:v=>{setTT(true);setTitle(v);},maxLength:80}),
     e(Field,{label:"Juhi PIN (4 numbrit) — sellega muudad küsimusi ja juhid mängu",value:pin,onChange:v=>setPin(digits(v,4)),placeholder:"••••",inputMode:"numeric",big:true}),
-    e("button",{className:"btn",disabled:busy,onClick:go},busy?"Loon…":"Loo mäng ✨"));
+    e("button",{className:"btn",disabled:busy,onClick:go},busy?"Loon…":(how==="auto"?"Loo ja genereeri ✨":"Loo mäng 🦖")));
 }
 
 function HostLogin({flash,onHost}){
@@ -300,14 +319,15 @@ function fromServer(q){
     num_answer:q.num_answer??"",num_min:q.num_min??"",num_max:q.num_max??""};
 }
 
-function Editor({host,flash,onTV,onOut}){
+function Editor({host,flash,onTV,onOut,autoGen,clearAuto}){
   const [g,setG]=useState(null); const [qs,setQs]=useState([]); const [title,setTitle]=useState("");
   const [dirty,setDirty]=useState(false); const [busy,setBusy]=useState(false);
-  const [film,setFilm]=useState(""); const [fcount,setFcount]=useState(12); const [gen,setGen]=useState(false);
+  const [film,setFilm]=useState(autoGen?autoGen.topic:""); const [fkind,setFkind]=useState(autoGen?autoGen.kind:"film"); const [fcount,setFcount]=useState(autoGen?autoGen.count:12); const [gen,setGen]=useState(false);
   const [src,setSrc]=useState({code:"",pin:""}); const [showCopy,setShowCopy]=useState(false);
   async function load(){
     try { const r=await rpc("kv_host_get",{p_code:host.code,p_pin:host.pin}); if(!r.ok){ flash(r.error); onOut(); return; }
-      setG(r); setTitle(r.title); setQs((r.questions||[]).map(fromServer)); setDirty(false); }
+      setG(r); setTitle(r.title); const base=(r.questions||[]).map(fromServer); setQs(base); setDirty(false);
+      if(autoGen){ clearAuto&&clearAuto(); generate(base); } }
     catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
   }
   useEffect(()=>{ load(); },[]);
@@ -318,13 +338,15 @@ function Editor({host,flash,onTV,onOut}){
       if(!r.ok){ flash(r.error); setBusy(false); return false; } flash(`Salvestatud — ${r.count} küsimust ✓`); setDirty(false); setBusy(false); return true; }
     catch(err){ flash("Ühenduse viga: "+(err.message||err)); setBusy(false); return false; }
   }
-  async function generate(){
-    if(!film.trim()) return flash("Sisesta filmi nimi");
+  async function generate(base){
+    const cur=Array.isArray(base)?base:qs;
+    if(!film.trim()&&!(autoGen&&autoGen.topic)) return flash(fkind==="film"?"Sisesta filmi nimi":"Sisesta teema");
+    const topic=film.trim()||autoGen.topic, kind=Array.isArray(base)&&autoGen?autoGen.kind:fkind, count=Array.isArray(base)&&autoGen?autoGen.count:fcount;
     setGen(true);
     try {
-      const r=await fetch("/api/quizzilla-film",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:host.code,pin:host.pin,title:film,count:fcount})});
-      let j; try { j=await r.json(); } catch { j={ok:false,error:"Funktsioon ei vastanud ("+r.status+")"}; }
-      if(!j.ok) flash(j.error||"Viga"); else { setQs([...qs,...j.questions.map(fromServer)]); setDirty(true); flash(`Lisatud ${j.questions.length} küsimust — vaata üle ja salvesta`); }
+      const r=await fetch("/api/quizzilla-film",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:host.code,pin:host.pin,title:topic,kind,count})});
+      let j; try { j=await r.json(); } catch { j={ok:false,error:"Generaator ei vastanud ("+r.status+")"}; }
+      if(!j.ok) flash(j.error||"Viga"); else { setQs([...cur,...j.questions.map(fromServer)]); setDirty(true); flash(`🦖 Lisatud ${j.questions.length} küsimust — vaata üle ja salvesta`); }
     } catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
     setGen(false);
   }
@@ -347,12 +369,15 @@ function Editor({host,flash,onTV,onOut}){
         running?"📺 Ava TV-vaade":"📺 Salvesta ja ava TV-vaade ▶")),
 
     e("div",{className:"card"},
-      e("h3",{style:{marginBottom:6}},"🎬 Filmiõhtu: genereeri küsimused"),
-      e("p",{className:"hint",style:{margin:"0 0 10px"}},"Kirjuta filmi nimi (soovitavalt koos aastaga). Küsimused lisatakse allolevasse nimekirja — vaata need üle enne mängu."),
-      e(Field,{value:film,onChange:setFilm,placeholder:"nt Interstellar (2014)",maxLength:120}),
+      e("h3",{style:{marginBottom:6}},"✨ Genereeri küsimusi automaatselt"),
+      e("p",{className:"hint",style:{margin:"0 0 10px"}},"Filmi nimi või mis tahes teema. Küsimused lisatakse allolevasse nimekirja — vaata need üle ja salvesta enne mängu."),
+      e("div",{className:"tabs"},
+        e("button",{className:fkind==="film"?"on":"",onClick:()=>setFkind("film")},"🎬 Film"),
+        e("button",{className:fkind==="teema"?"on":"",onClick:()=>setFkind("teema")},"💡 Teema")),
+      e(Field,{value:film,onChange:setFilm,placeholder:fkind==="film"?"nt Interstellar (2014)":"nt Eesti ajalugu, NBA 2025",maxLength:120}),
       e("div",{className:"row"},
-        e("select",{value:fcount,onChange:ev=>setFcount(+ev.target.value),style:{width:120}}, ...[10,12,15].map(n=>e("option",{key:n,value:n},n+" küsimust"))),
-        e("button",{className:"btn teal",style:{margin:0},disabled:gen||running,onClick:generate},gen?"Mõtlen… 🍿":"Genereeri ✨"))),
+        e("select",{value:fcount,onChange:ev=>setFcount(+ev.target.value),style:{width:150}}, ...[10,12,15].map(n=>e("option",{key:n,value:n},n+" küsimust"))),
+        e("button",{className:"btn teal",style:{margin:0},disabled:gen||running,onClick:()=>generate()},gen?"Quizzilla mõtleb… 🦖":"Genereeri ✨"))),
 
     e("div",{className:"card"},
       e("div",{className:"row",style:{justifyContent:"space-between",marginBottom:12}},
@@ -626,15 +651,16 @@ function App(){
   const [sess,setSess]=useState(savedP&&savedP.player_id?savedP:null);
   const [toast,setToast]=useState("");
   const flash=m=>{ setToast(m); clearTimeout(flash.t); flash.t=setTimeout(()=>setToast(""),3200); };
+  const [autoGen,setAutoGen]=useState(null);
   const goHost=(h,v)=>{ const x={...h,view:v}; setHost(x); saveJ(sessionStorage,HSS,x); setView(v); };
   useEffect(()=>{ document.getElementById("app").className = view==="tv" ? "tv" : ""; },[view]);
   const home=()=>{ if(view==="tv") return; setView("home"); };
 
   let body;
   if(view==="home") body=e(Home,{go:setView});
-  else if(view==="create") body=e(Create,{flash,onHost:h=>goHost(h,"editor")});
+  else if(view==="create") body=e(Create,{flash,onHost:(h,ag)=>{ setAutoGen(ag); goHost(h,"editor"); }});
   else if(view==="hostlogin") body=e(HostLogin,{flash,onHost:h=>goHost(h,"editor")});
-  else if(view==="editor"&&host) body=e(Editor,{host,flash,onTV:()=>goHost(host,"tv"),onOut:()=>{ saveJ(sessionStorage,HSS,null); setHost(null); setView("home"); }});
+  else if(view==="editor"&&host) body=e(Editor,{host,flash,autoGen,clearAuto:()=>setAutoGen(null),onTV:()=>goHost(host,"tv"),onOut:()=>{ saveJ(sessionStorage,HSS,null); setHost(null); setView("home"); }});
   else if(view==="tv"&&host) body=e(TV,{host,flash,onEdit:()=>goHost(host,"editor")});
   else if(view==="join") body=e(Join,{flash,initialCode:urlCode,onIn:s=>{ setSess(s); setView("play"); }});
   else if(view==="play"&&sess) body=e(Play,{sess,flash,onOut:()=>{ const p=loadJ(localStorage,PLS)||{}; saveJ(localStorage,PLS,{tokens:p.tokens,name:p.name,code:p.code}); setSess(null); setView("join"); }});
