@@ -1,3 +1,4 @@
+-- NB: punktisüsteem on uuendatud failis eestilaul_ranking.sql (kõik kohad, karistuspunktid).
 -- Eesti Laul ennustusmäng — tabelid, RLS ja RPC funktsioonid
 -- Käivita samas Supabase projektis, mida kasutavad teised beebibet mängud.
 -- Skript on idempotentne — seda võib ohutult mitu korda käivitada.

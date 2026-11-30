@@ -4,24 +4,24 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>Eesti Laul ennustus — beebibet</title>
-<meta name="description" content="Ennusta Eesti Laulu võitjat, superfinaali ja boonusküsimusi koos sõpradega. Enne lukku ei näe keegi teiste valikuid." />
+<meta name="description" content="Järjesta kõik Eesti Laulu lood. Iga loo karistus on vahe sinu ja tegeliku koha vahel — kõige väiksema summaga võidab." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://beebibet.ee/eestilaul" />
 <meta property="og:title" content="Eesti Laul ennustus 🎤 — beebibet" />
-<meta property="og:description" content="Ennusta Eesti Laulu võitjat, superfinaali ja boonusküsimusi koos sõpradega." />
+<meta property="og:description" content="Järjesta kõik Eesti Laulu lood. Väikseim karistuspunktide summa võidab." />
 <meta property="og:image" content="https://beebibet.ee/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Eesti Laul ennustus 🎤 — beebibet" />
-<meta name="twitter:description" content="Ennusta Eesti Laulu võitjat, superfinaali ja boonusküsimusi koos sõpradega." />
+<meta name="twitter:description" content="Järjesta kõik Eesti Laulu lood. Väikseim karistuspunktide summa võidab." />
 <meta name="twitter:image" content="https://beebibet.ee/og-image.png" />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
     --navy:#0B1B3A; --ink:#142033; --inkSoft:#5B6A82;
     --cream:#F6F0E4; --paper:#FFFBFF; --gold:#E6C35C; --goldDeep:#C9A227;
-    --blue:#3D7EA6; --blueSoft:#D4E6F2; --red:#C4453C; --line:#E6DCC8;
+    --blue:#3D7EA6; --blueSoft:#D4E6F2; --red:#C4453C; --line:#E6DCC8; --green:#2F6B4F;
   }
   * { box-sizing:border-box; }
   body { margin:0; font-family:'Nunito',sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased;
@@ -63,18 +63,22 @@
     font-weight:800; font-size:13px; font-family:'Nunito',sans-serif; color:var(--ink); }
   .chip.on { background:var(--navy); border-color:var(--navy); color:#fff; }
   .names { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; }
-  .song { display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:18px;
-    border:2px solid var(--line); background:#fff; margin-bottom:8px; cursor:pointer; text-align:left;
-    font-family:'Nunito',sans-serif; width:100%; color:var(--ink); }
-  .song:hover { border-color:var(--gold); }
-  .song.on { border-color:var(--goldDeep); background:#FFF7DC; }
-  .song .rk { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    font-weight:800; background:var(--blueSoft); color:var(--navy); flex-shrink:0; font-size:14px; }
-  .song.on .rk { background:var(--gold); color:var(--navy); }
-  .song b { display:block; font-size:15px; }
-  .song span.sub { display:block; font-size:12px; color:var(--inkSoft); font-weight:700; }
-  .bar { height:12px; border-radius:999px; background:var(--blueSoft); overflow:hidden; margin:8px 0 4px; }
-  .bar > div { height:100%; background:var(--navy); border-radius:999px; transition:width .4s; }
+  .rank { display:flex; gap:8px; align-items:center; padding:8px 8px 8px 10px; border-radius:16px;
+    border:2px solid var(--line); background:#fff; margin-bottom:8px; user-select:none; -webkit-user-select:none; }
+  .rank.drop { border-color:var(--goldDeep); background:#FFF7DC; }
+  .rank.pick { border-color:var(--navy); box-shadow:0 0 0 2px rgba(11,27,58,.15); }
+  .rank .rk { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:800; background:var(--blueSoft); color:var(--navy); flex-shrink:0; font-size:13px; }
+  .rank:nth-child(-n+3) .rk { background:var(--gold); }
+  .rank b { display:block; font-size:14px; line-height:1.2; }
+  .rank span.sub { display:block; font-size:12px; color:var(--inkSoft); font-weight:700; }
+  .grip { width:28px; text-align:center; font-size:18px; color:var(--inkSoft); cursor:grab; padding:10px 0; touch-action:none; flex-shrink:0; }
+  .ud { display:flex; flex-direction:column; gap:2px; flex-shrink:0; }
+  .ud button { width:36px; height:26px; border:2px solid var(--line); border-radius:8px; background:#fff;
+    font-size:10px; cursor:pointer; color:var(--ink); line-height:1; padding:0; }
+  .ud button:disabled { opacity:.35; }
+  .pen { font-weight:800; font-size:13px; color:var(--red); min-width:52px; text-align:right; flex-shrink:0; }
+  .pen.ok { color:var(--green); }
   .lb { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
   .lb:last-child { border-bottom:0; }
   .place { width:36px; height:36px; border-radius:50%; background:var(--blueSoft); color:var(--navy);
@@ -86,7 +90,6 @@
   .stars button.on { background:var(--gold); border-color:var(--goldDeep); }
   .flag { height:8px; border-radius:8px; overflow:hidden; display:flex; margin:10px auto 0; width:72px; }
   .flag i { flex:1; display:block; }
-  .muted { color:var(--inkSoft); }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   @media (max-width:480px){ .row2 { grid-template-columns:1fr; } }
   details.rules { background:transparent; }
@@ -122,7 +125,7 @@ async function rpc(fn, args) {
 }
 
 const e = React.createElement;
-const { useState, useEffect, useMemo } = React;
+const { useState, useEffect, useRef } = React;
 const C = { navy:"#0B1B3A", gold:"#E6C35C", goldDeep:"#C9A227", red:"#C4453C", blue:"#3D7EA6", inkSoft:"#5B6A82" };
 const LS_KEY = "eestilaul_v1";
 function loadLS(){ try { return JSON.parse(localStorage.getItem(LS_KEY)||"{}"); } catch { return {}; } }
@@ -175,6 +178,24 @@ function countdown(lockAt, serverNow) {
 }
 function entryById(entries, id){ return (entries||[]).find(x => x.id === id); }
 function songLabel(en){ return en ? `${en.artist} — ${en.song}` : "—"; }
+function mergeRanking(saved, entries){
+  const ids = (entries||[]).map(x=>x.id);
+  const keep = (saved||[]).filter(id => ids.includes(id));
+  return keep.concat(ids.filter(id => !keep.includes(id)));
+}
+function moveId(list, from, to){
+  if (from===to || to<0 || to>=list.length || from<0) return list;
+  const a = list.slice();
+  const [x] = a.splice(from,1);
+  a.splice(to,0,x);
+  return a;
+}
+function breakdownItems(bd){
+  if (!bd) return [];
+  if (Array.isArray(bd)) return bd;
+  if (Array.isArray(bd.breakdown)) return bd.breakdown;
+  return [];
+}
 
 ["🎤","⭐","🎶","🇪🇪","✨","🎵","⭐","🎤"].forEach((emoji,i)=>{
   const s=document.createElement("span");
@@ -186,7 +207,7 @@ function songLabel(en){ return en ? `${en.artist} — ${en.song}` : "—"; }
 });
 
 function Btn({color,outline,onClick,disabled,children,small}){
-  return e("button",{ className:"btn"+(small?" small":""),
+  return e("button",{ className:"btn"+(small?" small":""), type:"button",
     style:{ background:outline?"transparent":color, color:outline?color:"#fff",
       border:outline?`2px solid ${color}`:"none", boxShadow:outline?"none":`0 8px 20px ${color}44`,
       opacity:disabled?.6:1 },
@@ -216,25 +237,98 @@ function Rules(){
   return e("details",{className:"rules",style:{marginTop:8}},
     e("summary",null,"Kuidas punkte saab?"),
     e("ul",{className:"hint",style:{paddingLeft:18,margin:"10px 0 0"}},
-      e("li",null,e("b",null,"Õige võitja — 20 p")),
-      e("li",null,e("b",null,"Iga õige superfinalist — 6 p")," (järjekord ei loe, kokku kuni 18)"),
-      e("li",null,e("b",null,"Õige 2. või 3. koht — 8 p")," täpselt; 3 p, kui lugu oli kolmikus, aga vale kohaga"),
-      e("li",null,e("b",null,"Boonus valik / jah-ei — 5 p")),
-      e("li",null,e("b",null,"Boonus number:")," 8 p täpselt, 5 p kui vahe ≤ 2, 3 p kui ≤ 5, 1 p kui ≤ 10"),
-      e("li",null,"Teiste ennustusi ei näe keegi enne lukku. Pärast lukku on kõik valikud avatud ja admin sisestab ametlikud tulemused.")
+      e("li",null,"Järjesta ", e("b",null,"kõik lood"), " 1. kohast viimaseks."),
+      e("li",null,"Iga loo karistus on vahe sinu ja tegeliku koha vahel. Näide: panid 1., tuli 5. → ", e("b",null,"4 punkti"), ". Panid 5., tuli 1. → samuti 4."),
+      e("li",null,e("b",null,"Väikseim summa võidab."), " Täiuslik ennustus on 0."),
+      e("li",null,"Viigi korral võidab see, kellel on rohkem täpselt õigeid kohti; kui ka see on viik, võidab see, kes sai võitja õigeks."),
+      e("li",null,"Teiste järjestust ei näe keegi enne lukku. Admin võib saate ajal esmalt salvestada kohad 1–3 (osaliselt edetabel) ja hiljem ülejäänud.")
     )
+  );
+}
+
+function RankList({ids, entries, onChange, disabled, breakdown}){
+  const box = useRef(null);
+  const dragFrom = useRef(null);
+  const moved = useRef(false);
+  const [over,setOver] = useState(null);
+  const [sel,setSel] = useState(null);
+  const pen = {};
+  breakdownItems(breakdown).forEach(b => { if (b && b.entry_id) pen[b.entry_id] = b; });
+
+  function idxFromY(y){
+    const rows = box.current ? [...box.current.querySelectorAll(".rank")] : [];
+    if (!rows.length) return 0;
+    for (let i=0;i<rows.length;i++){
+      const r = rows[i].getBoundingClientRect();
+      if (y < r.top + r.height/2) return i;
+    }
+    return rows.length-1;
+  }
+  function start(i, ev){
+    if (disabled) return;
+    moved.current = false;
+    dragFrom.current = i;
+    setOver(i);
+    try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (ex) {}
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+  function move(ev){
+    if (dragFrom.current==null) return;
+    const i = idxFromY(ev.clientY);
+    if (i !== dragFrom.current) moved.current = true;
+    setOver(i);
+  }
+  function end(ev){
+    if (dragFrom.current==null) return;
+    const from = dragFrom.current;
+    const to = idxFromY(ev.clientY);
+    dragFrom.current = null;
+    setOver(null);
+    if (moved.current && to!==from) { onChange(moveId(ids, from, to)); setSel(null); }
+  }
+
+  return e("div",{ref:box, onPointerMove:move, onPointerUp:end, onPointerCancel:end},
+    e("p",{className:"hint",style:{marginTop:0}},
+      disabled ? null : "Lohista ☰-st, kasuta nooli või puuduta kahte lugu, et need omavahel kohta vahetada."),
+    ...ids.map((id,i) => {
+      const en = entryById(entries, id);
+      const b = pen[id];
+      return e("div",{
+        key:id,
+        className:"rank"+(over===i?" drop":"")+(sel===i?" pick":""),
+        onClick:() => {
+          if (disabled || moved.current) return;
+          if (sel==null) setSel(i);
+          else if (sel===i) setSel(null);
+          else { onChange(moveId(ids, sel, i)); setSel(null); }
+        }
+      },
+        e("div",{className:"rk"}, i+1),
+        !disabled && e("div",{className:"grip", onPointerDown:ev=>start(i,ev)}, "☰"),
+        e("div",{style:{flex:1,minWidth:0}},
+          e("b",null, en ? en.artist : "—"),
+          e("span",{className:"sub"}, en ? en.song : "")),
+        b && e("span",{className:"pen"+(b.penalty===0?" ok":"")},
+          b.penalty===0 ? "täpne" : (b.predicted? b.predicted+". → ":"") + (b.penalty>0? "+"+b.penalty : "0")),
+        !disabled && e("div",{className:"ud"},
+          e("button",{type:"button", disabled:i===0, onClick:ev=>{ ev.stopPropagation(); onChange(moveId(ids,i,i-1)); setSel(null); }}, "▲"),
+          e("button",{type:"button", disabled:i===ids.length-1, onClick:ev=>{ ev.stopPropagation(); onChange(moveId(ids,i,i+1)); setSel(null); }}, "▼")
+        )
+      );
+    })
   );
 }
 
 function Home({setView, saved, openSaved}){
   return e("div",{className:"card",style:{textAlign:"center"}},
     e("div",{style:{fontSize:56,marginBottom:6}},"🎤"),
-    e("h2",{style:{fontSize:26,margin:"0 0 8px"}},"Kes võidab Eesti Laulu?"),
+    e("h2",{style:{fontSize:26,margin:"0 0 8px"}},"Järjesta kõik 12 lugu"),
     e("p",{style:{color:C.inkSoft,fontSize:15,lineHeight:1.55,margin:"0 0 20px"}},
-      "Ennusta võitjat, superfinaali kolmikut ja paar boonusküsimust. Kuni tähtajani on valikud salajas. Pärast lukku avaneb edetabel ja saad lood 1–10 ära hinnata — näete, mis on ",
-      e("b",null,"teie seltskonna lemmik"), "."),
+      "Pane lood enda arvates õigesse järjekorda, 1. kohast viimaseks. Iga loo eest saad karistuspunkte täpselt nii palju, kui mitu kohta sa mööda panid. ",
+      e("b",null,"Kõige väiksema summaga võidab"), " — täiuslik ennustus on 0."),
     e("p",{className:"hint",style:{marginTop:-8,marginBottom:18}},
-      "Finaal: 30. jaanuar 2027, Unibet Arena. 12 lugu, superfinaalis kolm, võitja otsustab televote."),
+      "Finaal: 30. jaanuar 2027, Unibet Arena. Kuni lukuni on valikud salajas. Pärast seda saad lood ka 1–10 hinnata, et selguks seltskonna lemmik."),
     saved && saved.code && e(Btn,{color:C.goldDeep,onClick:openSaved},`Jätka: ${saved.name||"mäng"} (${saved.code})`),
     e(Btn,{color:C.navy,onClick:()=>setView("join")},"Liitu mänguga"),
     e(Btn,{color:C.blue,outline:true,onClick:()=>setView("create")},"Loo uus mäng"),
@@ -274,10 +368,10 @@ function Create({flash,onCreated}){
       e("div",{className:"fld"}, e("label",null,"Luku kellaaeg"),
         e("input",{type:"time",value:time,onChange:ev=>setTime(ev.target.value)}))),
     e("p",{className:"hint",style:{marginTop:-8,marginBottom:14}},
-      "Pärast seda aega ennustusi muuta ei saa. Soovitus: lukusta enne finaali või enne hääletuse algust. Aega saab admin hiljem muuta."),
+      "Pärast seda aega järjestust muuta ei saa. Soovitus: lukusta enne finaali või enne hääletuse algust. Aega saab admin hiljem muuta."),
     e("label",{style:{display:"flex",gap:10,alignItems:"center",marginBottom:16,cursor:"pointer"}},
       e("input",{type:"checkbox",checked:seed,onChange:ev=>setSeed(ev.target.checked),style:{width:18,height:18}}),
-      "Täida Eesti Laul 2027 lood (12 finalisti) ja 3 boonusküsimust. Saad neid adminis muuta."),
+      "Täida Eesti Laul 2027 lood (12 finalisti). Saad neid adminis muuta."),
     e(Field,{label:"Admin PIN (4 numbrit) — tulemuste sisestamiseks ja nimekirja haldamiseks",
       value:adminPin,onChange:v=>setAdminPin(digits(v,4)),placeholder:"••••",inputMode:"numeric"}),
     e(Btn,{color:C.navy,onClick:go,disabled:loading},loading?"Loon…":"Loo mäng ✨")
@@ -341,95 +435,37 @@ function Join({flash,initialCode,onJoined}){
       e("div",{className:"hint"}, (info.entries||[]).length+" lugu · "+((info.roster||[]).length)+" mängijat")
     ),
     e(Field,{label:"Sinu nimi",value:name,onChange:setName,placeholder:"nt Merka",maxLength:40}),
-    e(Field,{label:"Sinu PIN (4 numbrit) — sellega saad ennustust hiljem muuta",value:pin,
+    e(Field,{label:"Sinu PIN (4 numbrit) — sellega saad järjestust hiljem muuta",value:pin,
       onChange:v=>setPin(digits(v,4)),placeholder:"••••",inputMode:"numeric"}),
     e(Btn,{color:C.navy,onClick:go,disabled:loading},loading?"Sisenen…":"Sisene")
   );
 }
 
-function SongBtn({en, selected, badge, onClick}){
-  return e("button",{className:"song"+(selected?" on":""),onClick,type:"button"},
-    e("div",{className:"rk"}, badge || "♪"),
-    e("div",null, e("b",null,en.artist), e("span",{className:"sub"},en.song))
-  );
-}
-
-function Play({code,name,pin,flash,setView}){
+function Play({code,name,pin,flash}){
   const [data,setData]=useState(null);
-  const [winner,setWinner]=useState(null);
-  const [sf,setSf]=useState([]);
-  const [place2,setPlace2]=useState(null);
-  const [place3,setPlace3]=useState(null);
-  const [bonus,setBonus]=useState({});
+  const [ranking,setRanking]=useState([]);
   const [ratings,setRatings]=useState({});
   const [tab,setTab]=useState("picks");
   const [loading,setLoading]=useState(false);
-  const [tick,setTick]=useState(0);
 
   async function refresh(){
     const r=await rpc("el_me",{p_code:code,p_name:name,p_pin:pin});
     if(!r.ok) throw new Error(r.error||"Viga");
     setData(r);
-    const pk=r.me && r.me.pick;
-    if(pk){
-      setWinner(pk.winner_id||null);
-      setPlace2(pk.place2_id||null);
-      setPlace3(pk.place3_id||null);
-      setSf(pk.superfinal_ids||[]);
-      setBonus(pk.bonus_answers||{});
-    }
+    const saved = r.me && r.me.pick && r.me.pick.ranking;
+    setRanking(mergeRanking(saved, r.entries||[]));
     setRatings(r.me && r.me.ratings || {});
     return r;
   }
   useEffect(()=>{
     refresh().catch(err=>flash(err.message||String(err)));
-    const t=setInterval(()=>setTick(x=>x+1),30000);
-    return ()=>clearInterval(t);
   },[]);
 
-  function setWin(id){
-    setWinner(id);
-    setSf(cur=>{
-      const next=cur.includes(id)?cur:[id,...cur].slice(0,3);
-      return next;
-    });
-    if(place2===id) setPlace2(null);
-    if(place3===id) setPlace3(null);
-  }
-  function toggleSf(id){
-    if(id===winner) return;
-    setSf(cur=>{
-      if(cur.includes(id)) {
-        const n=cur.filter(x=>x!==id);
-        if(place2===id) setPlace2(null);
-        if(place3===id) setPlace3(null);
-        return n;
-      }
-      if(cur.length>=3) return cur;
-      return [...cur,id];
-    });
-  }
-  function others(){ return sf.filter(id=>id!==winner); }
-
-  useEffect(()=>{
-    const o=others();
-    if(o.length===2){
-      if(!place2) setPlace2(o[0]);
-      if(!place3 || place3===place2) setPlace3(o.find(x=>x!==(place2||o[0]))||o[1]);
-    }
-  },[sf,winner]);
-
   async function save(){
-    if(!winner || !place2 || !place3) return flash("Vali võitja ning 2. ja 3. koht");
-    if((data||{}).has_superfinal && sf.length!==3) return flash("Vali täpselt 3 superfinalisti");
+    if (ranking.length !== (data.entries||[]).length) return flash("Järjesta kõik lood");
     setLoading(true);
     try {
-      const r=await rpc("el_submit_picks",{
-        p_code:code,p_name:name,p_pin:pin,
-        p_winner_id:winner, p_place2_id:place2, p_place3_id:place3,
-        p_superfinal_ids: sf,
-        p_bonus_answers: bonus
-      });
+      const r=await rpc("el_submit_ranking",{ p_code:code, p_name:name, p_pin:pin, p_ranking:ranking });
       if(!r.ok) flash(r.error);
       else { flash("Ennustus salvestatud!"); await refresh(); }
     } catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
@@ -445,11 +481,9 @@ function Play({code,name,pin,flash,setView}){
   }
 
   if(!data) return e("div",{className:"card"},"Laen…");
-  const entries=data.entries||[];
   const locked=data.locked;
   const picked=data.me && data.me.pick;
   const remain=countdown(data.lock_at,data.server_now);
-  const oth=others();
 
   return e("div",null,
     e("div",{className:"card"},
@@ -460,131 +494,83 @@ function Play({code,name,pin,flash,setView}){
       e("div",{className:"names"},
         ...(data.roster||[]).map(p=>e("span",{key:p.name,className:"chip"+(p.submitted?" on":"")},
           (p.submitted?"✓ ":"⏳ ")+p.name))),
-      e("div",{style:{display:"flex",gap:8,marginTop:16}},
+      e("div",{style:{display:"flex",gap:8,marginTop:16,flexWrap:"wrap"}},
         e(Btn,{color:tab==="picks"?C.navy:C.blue,outline:tab!=="picks",small:true,onClick:()=>setTab("picks")}, locked?"Tulemused":"Ennustus"),
         locked && e(Btn,{color:tab==="board"?C.navy:C.blue,outline:tab!=="board",small:true,onClick:()=>setTab("board")},"Edetabel"),
         e(Btn,{color:tab==="rate"?C.navy:C.blue,outline:tab!=="rate",small:true,onClick:()=>setTab("rate")},"Hinded 1–10")
       )
     ),
-
     tab==="picks" && !locked && e("div",{className:"card"},
-      e("h3",{style:{margin:"0 0 6px"}},"1. Kes võidab?"),
-      e("p",{className:"hint",style:{marginTop:0}},"Puuduta lugu. See on sinu võitja ja üks kolmest superfinalistist."),
-      ...entries.map(en=>e(SongBtn,{key:en.id,en,selected:winner===en.id,badge:winner===en.id?"1":"♪",onClick:()=>setWin(en.id)})),
-      data.has_superfinal && e("h3",{style:{margin:"18px 0 6px"}},"2. Ülejäänud kaks superfinalisti"),
-      data.has_superfinal && e("p",{className:"hint",style:{marginTop:0}}, `${Math.max(0, sf.filter(id=>id!==winner).length)} / 2 valitud.`),
-      ...(data.has_superfinal ? entries.filter(en=>en.id!==winner).map(en=>e(SongBtn,{
-        key:"sf"+en.id,en,selected:sf.includes(en.id),
-        badge: sf.includes(en.id) ? "SF" : "♪",
-        onClick:()=>toggleSf(en.id)
-      })) : []),
-      e("h3",{style:{margin:"18px 0 6px"}},"3. 2. ja 3. koht"),
-      oth.length<2 ? e("p",{className:"hint"},"Vali enne superfinaali kolmik.")
-        : e("div",null,
-            e("label",null,"2. koht"),
-            e("select",{value:place2||"",onChange:ev=>{ const v=ev.target.value; setPlace2(v); setPlace3(oth.find(x=>x!==v)||null); }},
-              e("option",{value:""},"Vali…"),
-              ...oth.map(id=>e("option",{key:id,value:id},songLabel(entryById(entries,id))))),
-            e("label",{style:{marginTop:12}},"3. koht"),
-            e("div",{className:"hint",style:{margin:"6px 0 0"}}, songLabel(entryById(entries, place3)))
-          ),
-      e("h3",{style:{margin:"18px 0 6px"}},"4. Boonusküsimused"),
-      ...(data.bonuses||[]).map(q=>e(BonusField,{key:q.id,q,entries,value:bonus[q.id],onChange:v=>setBonus(b=>({...b,[q.id]:v}))})),
+      e("h3",{style:{margin:"0 0 6px"}},"Sinu järjestus"),
+      e(RankList,{ids:ranking, entries:data.entries, onChange:setRanking}),
       e("div",{style:{marginTop:16}},
         e(Btn,{color:C.navy,onClick:save,disabled:loading}, loading?"Salvestan…": (picked?"Uuenda ennustust":"Salvesta ennustus"))),
       e(Rules,null)
     ),
-
     tab==="picks" && locked && e(Reveal,{data,name}),
     tab==="board" && e(Board,{data}),
     tab==="rate" && e(Ratings,{data,ratings,onRate:rate,locked})
   );
 }
 
-function BonusField({q,entries,value,onChange}){
-  if(q.kind==="yesno"){
-    return e("div",{className:"fld"},
-      e("label",null,q.prompt),
-      e("div",{style:{display:"flex",gap:8}},
-        e(Btn,{small:true,color:value===true||value==="true"?C.navy:C.blue,outline:!(value===true||value==="true"),onClick:()=>onChange(true)},"Jah"),
-        e(Btn,{small:true,color:value===false||value==="false"?C.navy:C.blue,outline:!(value===false||value==="false"),onClick:()=>onChange(false)},"Ei")
-      )
-    );
-  }
-  if(q.kind==="number"){
-    return e(Field,{label:q.prompt,value:value??"",onChange:v=>onChange(v),inputMode:"numeric",placeholder:"nt 7"});
-  }
-  if(q.kind==="choice"){
-    return e("div",{className:"fld"}, e("label",null,q.prompt),
-      e("select",{value:value||"",onChange:ev=>onChange(ev.target.value)},
-        e("option",{value:""},"Vali…"),
-        ...(q.options||[]).map(o=>e("option",{key:o,value:o},o))));
-  }
-  return e("div",{className:"fld"}, e("label",null,q.prompt),
-    e("select",{value:value||"",onChange:ev=>onChange(ev.target.value)},
-      e("option",{value:""},"Vali lugu…"),
-      ...(entries||[]).map(en=>e("option",{key:en.id,value:en.id},songLabel(en)))));
-}
-
-function PickBlock({label, ids, entries}){
-  return e("div",{style:{marginBottom:8}},
-    e("div",{style:{fontSize:12,fontWeight:800,color:C.inkSoft,marginBottom:4}},label),
-    e("div",null, (ids||[]).filter(Boolean).map(id=>songLabel(entryById(entries,id))).join(" · ") || "—")
+function OfficialBox({data}){
+  const entries=data.entries||[];
+  const res=data.results||{};
+  const rank=res.official_ranking||[];
+  if (!rank.length && !res.winner_id) return null;
+  return e("div",{style:{background:"#FFF7DC",borderRadius:16,padding:14,marginBottom:16}},
+    e("b",null, res.partial ? `Ametlik tulemus (esimesed ${rank.length})` : "Ametlik tulemus"),
+    ...(rank.length ? rank.map((id,i)=>e("div",{key:id,style:{marginTop:4}}, (i+1)+". ", songLabel(entryById(entries,id))))
+      : [res.winner_id && e("div",{key:"w"},"1. ",songLabel(entryById(entries,res.winner_id)))])
   );
-}
-function bonusText(q, val, entries){
-  if(val===undefined || val===null || val==="") return "—";
-  if(q.kind==="yesno") return (val===true||val==="true")?"Jah":"Ei";
-  if(q.kind==="entry") return songLabel(entryById(entries,val));
-  return String(val);
 }
 
 function Reveal({data,name}){
   const entries=data.entries||[];
   const picks=data.picks||[];
-  const res=data.results||{};
   return e("div",{className:"card"},
     e("h3",{style:{margin:"0 0 10px"}},"Kõigi ennustused"),
-    res && (res.winner_id || (res.superfinal_ids||[]).length) && e("div",{style:{background:"#FFF7DC",borderRadius:16,padding:14,marginBottom:16}},
-      e("b",null,"Ametlik tulemus"),
-      res.superfinal_ids && e("div",{className:"hint"},"Superfinaal: ", (res.superfinal_ids||[]).map(id=>songLabel(entryById(entries,id))).join(" · ")),
-      res.winner_id && e("div",null,"1. ",songLabel(entryById(entries,res.winner_id))),
-      res.place2_id && e("div",null,"2. ",songLabel(entryById(entries,res.place2_id))),
-      res.place3_id && e("div",null,"3. ",songLabel(entryById(entries,res.place3_id)))
-    ),
+    e(OfficialBox,{data}),
     picks.length===0 && e("p",{className:"hint"},"Keegi pole veel ennustust esitanud."),
     ...picks.map(pk=>e("div",{key:pk.name,style:{padding:"12px 0",borderTop:"1px solid var(--line)"}},
-      e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline"}},
+      e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8}},
         e("b",null,pk.name, pk.name===name?" (sina)":""),
-        pk.points!=null && e("span",{style:{fontFamily:"'Fraunces',serif",fontSize:22}}, pk.points+" p")
+        pk.penalty!=null && e("span",{style:{fontFamily:"'Fraunces',serif",fontSize:22}}, pk.penalty+" p")
       ),
-      e(PickBlock,{label:"Võitja",ids:[pk.winner_id],entries}),
-      e(PickBlock,{label:"2. / 3. koht",ids:[pk.place2_id,pk.place3_id],entries}),
-      e(PickBlock,{label:"Superfinaal",ids:pk.superfinal_ids,entries}),
-      ...(data.bonuses||[]).map(q=>e("div",{key:q.id,className:"hint"}, q.prompt+": ", bonusText(q, (pk.bonus_answers||{})[q.id], entries))),
-      pk.breakdown && pk.breakdown.length>0 && e("div",{className:"hint",style:{marginTop:6}},
-        pk.breakdown.map(b=>`${b.label} +${b.points}`).join(" · "))
+      pk.exact_hits!=null && e("div",{className:"hint"},
+        pk.exact_hits + " täpset" + (pk.winner_hit ? " · võitja õige" : "") + (pk.scored_places ? " · " + pk.scored_places + " kohta arvestatud" : "")),
+      pk.ranking && pk.ranking.length
+        ? e(RankList,{ids:pk.ranking, entries, onChange:()=>{}, disabled:true, breakdown:pk.breakdown})
+        : e("div",{className:"hint"}, songLabel(entryById(entries, pk.winner_id)))
     ))
   );
 }
 
 function Board({data}){
   const entries=data.entries||[];
-  const picks=(data.picks||[]).slice().sort((a,b)=> (b.points||0)-(a.points||0) || String(a.submitted_at).localeCompare(String(b.submitted_at)));
+  const picks=data.picks||[];
   const votes=data.winner_votes||[];
   const ratings=data.ratings||[];
   const favVote=votes[0] && entryById(entries, votes[0].entry_id);
   const favRate=ratings[0] && entryById(entries, ratings[0].entry_id);
-  const scored=picks.some(p=>p.points!=null);
+  const scored=picks.some(p=>p.penalty!=null);
+  const res=data.results||{};
   return e("div",null,
     e("div",{className:"card"},
-      e("h3",{style:{margin:"0 0 8px"}}, scored?"Edetabel":"Edetabel ilmub, kui admin on tulemused sisestanud"),
+      e("h3",{style:{margin:"0 0 8px"}},
+        scored ? (res.partial ? "Edetabel (osaline, ainult teadaolevad kohad)" : "Edetabel — väikseim summa võidab")
+               : "Edetabel ilmub, kui admin on tulemused sisestanud"),
       !scored && e("p",{className:"hint"},"Ennustused on avatud, aga punkte veel pole."),
+      e(OfficialBox,{data}),
       ...picks.map((pk,i)=>e("div",{className:"lb",key:pk.name},
         e("div",{className:"place"+(i===0?" g":"")},i+1),
-        e("div",{style:{flex:1}}, e("b",null,pk.name),
-          e("div",{className:"hint"}, songLabel(entryById(entries,pk.winner_id)))),
-        e("div",{style:{fontFamily:"'Fraunces',serif",fontSize:24}}, pk.points!=null?pk.points:"–")
+        e("div",{style:{flex:1}},
+          e("b",null,pk.name),
+          e("div",{className:"hint"},
+            songLabel(entryById(entries, pk.winner_id || (pk.ranking&&pk.ranking[0]))),
+            pk.exact_hits!=null ? ` · ${pk.exact_hits} täpset` : "",
+            pk.winner_hit ? " · võitja õige" : "")),
+        e("div",{style:{fontFamily:"'Fraunces',serif",fontSize:24}}, pk.penalty!=null?pk.penalty:"–")
       )),
       picks.length===0 && e("p",{className:"hint"},"Ennustusi pole.")
     ),
@@ -603,8 +589,8 @@ function Ratings({data,ratings,onRate,locked}){
   return e("div",{className:"card"},
     e("h3",{style:{margin:"0 0 6px"}},"Hinda lood 1–10"),
     e("p",{className:"hint",style:{marginTop:0}},
-      locked ? "Grupi keskmised on nähtavad. Oma hinnet saad igal ajal muuta."
-             : "Sinu hinded on kuni lukuni ainult sinu silmadele. Pärast lukku ilmub seltskonna keskmine."),
+      locked ? "Grupi keskmised on nähtavad. Oma hinnet saad igal ajal muuta. Need hinded ei lähe edetabelisse."
+             : "Sinu hinded on kuni lukuni ainult sinu silmadele. Pärast lukku ilmub seltskonna keskmine. Edetabelisse need ei lähe."),
     ...entries.map(en=>e("div",{key:en.id,style:{margin:"14px 0"}},
       e("b",null,en.artist), e("div",{className:"hint"},en.song,
         locked && avg[en.id] ? ` · keskmine ${avg[en.id].avg} (${avg[en.id].count})` : ""),
@@ -626,16 +612,9 @@ function Admin({flash, initialCode}){
   const [loading,setLoading]=useState(false);
   const [artist,setArtist]=useState("");
   const [song,setSong]=useState("");
-  const [bPrompt,setBPrompt]=useState("");
-  const [bKind,setBKind]=useState("entry");
-  const [bOptions,setBOptions]=useState("");
   const [date,setDate]=useState("");
   const [time,setTime]=useState("");
-  const [resSf,setResSf]=useState([]);
-  const [resW,setResW]=useState(null);
-  const [res2,setRes2]=useState(null);
-  const [res3,setRes3]=useState(null);
-  const [resBonus,setResBonus]=useState({});
+  const [official,setOfficial]=useState([]);
 
   function apply(r){
     setData(r);
@@ -644,16 +623,8 @@ function Admin({flash, initialCode}){
       setDate(`${t.y}-${t.m}-${t.d}`);
       setTime(`${t.H}:${t.Min}`);
     }
-    const res=r.results||{};
-    setResSf(res.superfinal_ids||[]);
-    setResW(res.winner_id||null);
-    setRes2(res.place2_id||null);
-    setRes3(res.place3_id||null);
-    const ba={};
-    (r.bonuses||[]).forEach(q=>{
-      if(q.official_answer!=null) ba[q.id]=q.official_answer;
-    });
-    setResBonus(ba);
+    const savedRank = (r.results && r.results.official_ranking) || [];
+    setOfficial(mergeRanking(savedRank, r.entries||[]));
   }
   async function login(){
     const c=digits(code,6);
@@ -672,10 +643,11 @@ function Admin({flash, initialCode}){
     try {
       const r=await rpc(fn,{p_code:digits(code,6),p_admin_pin:pin,...args});
       if(!r.ok && r.error) flash(r.error);
-      else { if(okMsg) flash(okMsg); if(r.ok===false) ; else {
+      else {
+        if(okMsg) flash(okMsg);
         const st=await rpc("el_admin_status",{p_code:digits(code,6),p_admin_pin:pin});
-        if(st.ok) apply(st); else if(r.entries||r.bonuses||r.title) apply({...data,...r,ok:true});
-      } }
+        if(st.ok) apply(st);
+      }
     } catch(err){ flash(err.message||String(err)); }
     setLoading(false);
   }
@@ -690,10 +662,7 @@ function Admin({flash, initialCode}){
   }
   const entries=data.entries||[];
   const locked=data.locked;
-
-  function toggleResSf(id){
-    setResSf(cur=> cur.includes(id) ? cur.filter(x=>x!==id) : (cur.length>=3?cur:[...cur,id]));
-  }
+  const n=official.length;
 
   return e("div",null,
     e("div",{className:"card"},
@@ -716,7 +685,7 @@ function Admin({flash, initialCode}){
     ),
     e("div",{className:"card"},
       e("h3",{style:{margin:"0 0 10px"}},"Lood"),
-      ...entries.map(en=>e("div",{key:en.id,className:"row",style:{display:"flex",gap:8,alignItems:"center",marginBottom:8}},
+      ...entries.map(en=>e("div",{key:en.id,style:{display:"flex",gap:8,alignItems:"center",marginBottom:8}},
         e("div",{style:{flex:1}}, e("b",null,en.artist), e("div",{className:"hint"},en.song)),
         e(Btn,{small:true,color:C.red,outline:true,onClick:()=>{
           if(confirm("Eemaldan loo?")) call("el_admin_remove_entry",{p_entry_id:en.id},"Eemaldatud");
@@ -730,54 +699,18 @@ function Admin({flash, initialCode}){
       },disabled:loading},"Lisa lugu")
     ),
     e("div",{className:"card"},
-      e("h3",{style:{margin:"0 0 10px"}},"Boonusküsimused"),
-      ...(data.bonuses||[]).map(q=>e("div",{key:q.id,style:{display:"flex",gap:8,alignItems:"flex-start",marginBottom:8}},
-        e("div",{style:{flex:1}}, e("b",null,q.prompt), e("div",{className:"hint"},q.kind)),
-        e(Btn,{small:true,color:C.red,outline:true,onClick:()=>{
-          if(confirm("Eemaldan küsimuse?")) call("el_admin_remove_bonus",{p_bonus_id:q.id},"Eemaldatud");
-        }},"×")
-      )),
-      e(Field,{label:"Uus küsimus",value:bPrompt,onChange:setBPrompt,maxLength:200}),
-      e("div",{className:"fld"}, e("label",null,"Tüüp"),
-        e("select",{value:bKind,onChange:ev=>setBKind(ev.target.value)},
-          e("option",{value:"entry"},"Vali lugu nimekirjast"),
-          e("option",{value:"yesno"},"Jah / ei"),
-          e("option",{value:"number"},"Number (lähim võidab punkte)"),
-          e("option",{value:"choice"},"Valikvastused")
-        )),
-      bKind==="choice" && e(Field,{label:"Variandid, komadega",value:bOptions,onChange:setBOptions,placeholder:"nt pop, rock, folk"}),
-      e(Btn,{color:C.navy,onClick:()=>{
-        if(!bPrompt.trim()) return flash("Sisesta küsimus");
-        const opts=bKind==="choice" ? bOptions.split(",").map(s=>s.trim()).filter(Boolean) : null;
-        call("el_admin_add_bonus",{p_prompt:bPrompt.trim(),p_kind:bKind,p_options:opts},"Küsimus lisatud");
-        setBPrompt("");
-      },disabled:loading},"Lisa küsimus")
-    ),
-    e("div",{className:"card"},
-      e("h3",{style:{margin:"0 0 8px"}},"Ametlikud tulemused"),
-      e("p",{className:"hint"},"Võid esmalt salvestada ainult superfinaali (pärast 1. vooru) ja hiljem kohad. Punktid arvutatakse automaatselt."),
-      e("h4",{style:{margin:"8px 0"}},"Superfinaal (3)"),
-      ...entries.map(en=>e(SongBtn,{key:"sf"+en.id,en,selected:resSf.includes(en.id),badge:resSf.includes(en.id)?"SF":"♪",
-        onClick:()=>toggleResSf(en.id)})),
-      e("h4",{style:{margin:"14px 0 8px"}},"Kohad"),
-      e("div",{className:"fld"}, e("label",null,"Võitja"),
-        e("select",{value:resW||"",onChange:ev=>setResW(ev.target.value||null)},
-          e("option",{value:""},"Vali…"),
-          ...resSf.map(id=>e("option",{key:id,value:id},songLabel(entryById(entries,id)))))),
-      e("div",{className:"fld"}, e("label",null,"2. koht"),
-        e("select",{value:res2||"",onChange:ev=>setRes2(ev.target.value||null)},
-          e("option",{value:""},"Vali…"),
-          ...resSf.filter(id=>id!==resW).map(id=>e("option",{key:id,value:id},songLabel(entryById(entries,id)))))),
-      e("div",{className:"hint",style:{marginBottom:12}},"3. koht: ", songLabel(entryById(entries, resSf.find(id=>id!==resW && id!==res2)))),
-      e("h4",{style:{margin:"8px 0"}},"Boonuste õiged vastused"),
-      ...(data.bonuses||[]).map(q=>e(BonusField,{key:q.id,q,entries,value:resBonus[q.id],onChange:v=>setResBonus(b=>({...b,[q.id]:v}))})),
+      e("h3",{style:{margin:"0 0 8px"}},"Ametlik järjestus"),
+      e("p",{className:"hint"},
+        "Pärast superfinaali salvesta esmalt kohad 1–3 — edetabel tuleb osaliselt, ainult nende kolme loo põhjal. Kui ERR avaldab kohad 4–12, salvesta kogu tabel."),
+      e(RankList,{ids:official, entries, onChange:setOfficial}),
       e(Btn,{color:C.goldDeep,onClick:()=>{
-        const p3=resSf.find(id=>id!==resW && id!==res2) || null;
-        const args={ p_superfinal_ids: resSf.length===3?resSf:null };
-        if(resW && res2 && p3){ args.p_winner_id=resW; args.p_place2_id=res2; args.p_place3_id=p3; }
-        args.p_bonus_answers=resBonus;
-        call("el_admin_set_results",args,"Tulemused salvestatud, punktid arvutatud");
-      },disabled:loading},"Salvesta tulemused ja arvuta punktid"),
+        if (n < 3) return flash("Pane vähemalt 3 esimest paika");
+        call("el_admin_set_ranking",{p_official_ranking: official.slice(0,3)},"Kohad 1–3 salvestatud, osaline edetabel arvutatud");
+      },disabled:loading},"Salvesta kohad 1–3 (osaline)"),
+      e(Btn,{color:C.navy,onClick:()=>{
+        if (n !== entries.length) return flash("Järjesta kõik lood");
+        call("el_admin_set_ranking",{p_official_ranking: official},"Täistulemus salvestatud, punktid arvutatud");
+      },disabled:loading},"Salvesta kogu tabel (1–"+entries.length+")"),
       e(Btn,{color:C.red,outline:true,onClick:()=>{
         if(confirm("Tühistan ametlikud tulemused ja punktid?")) call("el_admin_clear_results",{},"Tulemused tühistatud");
       },disabled:loading},"Tühista tulemused")
@@ -815,7 +748,7 @@ function App(){
     view==="join" && e(Join,{flash,initialCode:startCode||saved.code,onJoined:(code,name,pin)=>{
       setSession({code,name,pin}); setView("play");
     }}),
-    view==="play" && session && e(Play,{...session,flash,setView}),
+    view==="play" && session && e(Play,{...session,flash}),
     view==="admin" && e(Admin,{flash,initialCode:created?created.code: (startCode||saved.code)}),
     e("p",{style:{textAlign:"center",marginTop:8}},
       e("a",{href:"/",style:{color:"#fff",fontWeight:700,textDecoration:"none",fontSize:13,opacity:.85}},"← beebibet"))
