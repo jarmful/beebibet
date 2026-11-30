@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Eurovisioon ennustus — beebibet</title>
+<meta name="description" content="Ennusta Eurovisiooni 2027 poolfinaale ja finaali koos sõpradega. Poolfinaalis vali 10 edasipääsejat, finaalis järjesta kõik finalistid. Väikseim karistus võidab." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://beebibet.ee/eurovisioon" />
+<meta property="og:title" content="Eurovisioon ennustus — beebibet" />
+<meta property="og:description" content="Ennusta Eurovisiooni 2027 poolfinaale ja finaali. Väikseim karistus võidab." />
+<meta property="og:image" content="https://beebibet.ee/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Eurovisioon ennustus — beebibet" />
+<meta name="twitter:description" content="Ennusta Eurovisiooni 2027 poolfinaale ja finaali. Väikseim karistus võidab." />
+<meta name="twitter:image" content="https://beebibet.ee/og-image.png" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy:#12103A; --ink:#15132A; --inkSoft:#5C5878;
+    --cream:#F4F0FA; --paper:#FFFBFF; --gold:#FFD36A; --goldDeep:#E0A61A;
+    --blue:#3EC6FF; --blueSoft:#D7F3FF; --red:#E0116F; --line:#E6DFF0;
+    --green:#1A8F5C; --magenta:#E0116F;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Nunito',sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased;
+    background: var(--cream);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(224,17,111,.18) 0, transparent 42%),
+      radial-gradient(circle at 90% 100%, rgba(62,198,255,.20) 0, transparent 48%),
+      linear-gradient(180deg, #12103A 0 140px, transparent 140px);
+    min-height:100vh; }
+  #app { max-width:680px; margin:0 auto; padding:0 18px 80px; position:relative; z-index:2; }
+  h1,h2,h3 { font-family:'Fraunces',serif; font-weight:600; }
+  .deco { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+  .deco span { position:absolute; font-size:22px; opacity:.18; }
+  @keyframes float0 { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-14px) rotate(8deg)} }
+  @keyframes float1 { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-20px) rotate(-6deg)} }
+  @keyframes float2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  @keyframes pop { 0%{transform:scale(.96);opacity:0} 100%{transform:scale(1);opacity:1} }
+  .card { background:var(--paper); border-radius:28px; padding:26px 22px; box-shadow:0 16px 40px rgba(18,16,58,.12);
+    border:2px solid var(--line); animation:pop .35s ease; margin-bottom:16px; }
+  .hdr { text-align:center; padding:28px 0 18px; cursor:pointer; color:#fff; }
+  .hdr h1 { margin:0; font-size:30px; letter-spacing:-.5px; color:#fff; }
+  .hdr p { margin:6px 0 0; font-size:13px; font-weight:700; letter-spacing:.4px; color:rgba(255,255,255,.8); }
+  label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:var(--inkSoft); }
+  input, textarea, select { width:100%; padding:13px 16px; border-radius:16px; border:2px solid var(--line);
+    font-size:16px; font-family:'Nunito',sans-serif; font-weight:600; color:var(--ink); background:#fff; }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--goldDeep); }
+  input.big { padding:16px 18px; font-size:24px; font-weight:800; letter-spacing:4px; text-align:center; }
+  .fld { margin-bottom:16px; }
+  .btn { width:100%; padding:15px; border-radius:16px; border:none; font-size:17px; font-weight:800;
+    font-family:'Nunito',sans-serif; cursor:pointer; color:#fff; transition:transform .15s; margin-bottom:10px; }
+  .btn:active { transform:scale(.97); }
+  .btn.small { width:auto; padding:8px 14px; font-size:14px; margin:0; border-radius:12px; }
+  .toast { position:fixed; top:18px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff;
+    padding:12px 22px; border-radius:999px; z-index:100; font-weight:700; font-size:14px;
+    box-shadow:0 8px 30px rgba(18,16,58,.3); max-width:90%; text-align:center; }
+  .hint { font-size:13px; color:var(--inkSoft); line-height:1.5; }
+  .chip { padding:8px 14px; border-radius:999px; border:2px solid var(--blueSoft); background:#fff;
+    font-weight:800; font-size:13px; font-family:'Nunito',sans-serif; color:var(--ink); cursor:pointer; }
+  .chip.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+  .chip.ok { background:#E4F8EC; border-color:var(--green); color:var(--green); }
+  .chip.bad { background:#FDE8F1; border-color:var(--red); color:var(--red); }
+  .names { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; }
+  .rank { display:flex; gap:8px; align-items:center; padding:8px 8px 8px 10px; border-radius:16px;
+    border:2px solid var(--line); background:#fff; margin-bottom:8px; user-select:none; -webkit-user-select:none; }
+  .rank.drop { border-color:var(--goldDeep); background:#FFF7DC; }
+  .rank.pick { border-color:var(--navy); box-shadow:0 0 0 2px rgba(18,16,58,.15); }
+  .rank .rk { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:800; background:var(--blueSoft); color:var(--navy); flex-shrink:0; font-size:13px; }
+  .rank:nth-child(-n+3) .rk { background:var(--gold); }
+  .rank b { display:block; font-size:14px; line-height:1.2; }
+  .rank span.sub { display:block; font-size:12px; color:var(--inkSoft); font-weight:700; }
+  .grip { width:28px; text-align:center; font-size:18px; color:var(--inkSoft); cursor:grab; padding:10px 0; touch-action:none; flex-shrink:0; }
+  .ud { display:flex; flex-direction:column; gap:2px; flex-shrink:0; }
+  .ud button { width:36px; height:26px; border:2px solid var(--line); border-radius:8px; background:#fff;
+    font-size:10px; cursor:pointer; color:var(--ink); line-height:1; padding:0; }
+  .ud button:disabled { opacity:.35; }
+  .pen { font-weight:800; font-size:13px; color:var(--red); min-width:52px; text-align:right; flex-shrink:0; }
+  .pen.ok { color:var(--green); }
+  .lb { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .lb:last-child { border-bottom:0; }
+  .place { width:36px; height:36px; border-radius:50%; background:var(--blueSoft); color:var(--navy);
+    display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
+  .place.g { background:var(--gold); }
+  .stars { display:flex; gap:4px; flex-wrap:wrap; }
+  .stars button { width:32px; height:32px; border-radius:8px; border:2px solid var(--line); background:#fff;
+    font-weight:800; font-size:13px; cursor:pointer; font-family:'Nunito',sans-serif; color:var(--ink); }
+  .stars button.on { background:var(--gold); border-color:var(--goldDeep); }
+  .flagbar { height:8px; border-radius:8px; overflow:hidden; display:flex; margin:10px auto 0; width:84px; }
+  .flagbar i { flex:1; display:block; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:480px){ .row2 { grid-template-columns:1fr; } }
+  details.rules { background:transparent; }
+  details.rules summary { cursor:pointer; font-weight:800; color:var(--inkSoft); font-size:14px; }
+  .pickrow { display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:16px;
+    border:2px solid var(--line); background:#fff; margin-bottom:8px; cursor:pointer; text-align:left;
+    font-family:'Nunito',sans-serif; width:100%; color:var(--ink); }
+  .pickrow.on { border-color:var(--navy); background:#EEF7FF; }
+  .pickrow b { display:block; font-size:15px; }
+  .pickrow span.sub { display:block; font-size:12px; color:var(--inkSoft); font-weight:700; }
+</style>
+</head>
+<body>
+<div class="deco" id="deco"></div>
+<div id="app"></div>
+<script src="/vendor/react-18.min.js"></script>
+<script src="/vendor/react-dom-18.min.js"></script>
+<script src="/vendor/supabase-2.min.js"></script>
+<script>
+const SUPABASE_URL = "https://thrsacygpqwbnkcppmpk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-QaY7mGpitakhestu3w1fg_sCGquRvx";
+let sb = null;
+try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+catch (err) {
+  document.getElementById("app").innerHTML =
+    "<div style='padding:40px;text-align:center;font-family:sans-serif'>Supabase init viga: " + err.message + "</div>";
+}
+
+function withTimeout(p, ms) {
+  return Promise.race([
+    Promise.resolve(p),
+    new Promise((_, rej) => setTimeout(() => rej(new Error("Ajalõpp — server ei vasta")), ms))
+  ]);
+}
+async function rpc(fn, args) {
+  const { data, error } = await withTimeout(sb.rpc(fn, args), 15000);
+  if (error) throw error;
+  return data || { ok:false, error:"Tühi vastus" };
+}
+
+const e = React.createElement;
+const { useState, useEffect, useRef } = React;
+const C = { navy:"#12103A", gold:"#FFD36A", goldDeep:"#E0A61A", red:"#E0116F", blue:"#3EC6FF", inkSoft:"#5C5878" };
+const LS_KEY = "eurovisioon_v1";
+function loadLS(){ try { return JSON.parse(localStorage.getItem(LS_KEY)||"{}"); } catch { return {}; } }
+function saveLS(o){ try { localStorage.setItem(LS_KEY, JSON.stringify({ ...loadLS(), ...o })); } catch {} }
+const digits = (v,n) => (v||"").replace(/\D/g,"").slice(0,n);
+const shareLink = code => `https://beebibet.ee/eurovisioon?kood=${code}`;
+const MONTHS = ["jaan","veebr","märts","apr","mai","juuni","juuli","aug","sept","okt","nov","dets"];
+const SHOW = { sf1:"1. poolfinaal", sf2:"2. poolfinaal", final:"Finaal" };
+
+function tzOffsetMs(date, tz) {
+  const p = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hourCycle: "h23",
+    year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", second:"2-digit"
+  }).formatToParts(date);
+  const v = t => +p.find(x => x.type === t).value;
+  return Date.UTC(v("year"), v("month")-1, v("day"), v("hour"), v("minute"), v("second")) - date.getTime();
+}
+function fromTallinn(dateStr, timeStr) {
+  const [y,m,d] = dateStr.split("-").map(Number);
+  const [H,Min] = (timeStr||"22:00").split(":").map(Number);
+  const guess = new Date(Date.UTC(y, m-1, d, H, Min, 0));
+  const t = new Date(guess.getTime() - tzOffsetMs(guess, "Europe/Tallinn"));
+  const t2 = new Date(guess.getTime() - tzOffsetMs(t, "Europe/Tallinn"));
+  return t2.toISOString();
+}
+function tallinnParts(iso) {
+  const d = new Date(iso);
+  const p = new Intl.DateTimeFormat("en-GB", {
+    timeZone:"Europe/Tallinn", hourCycle:"h23",
+    year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"
+  }).formatToParts(d);
+  const v = t => p.find(x => x.type === t).value;
+  return { y:v("year"), m:v("month"), d:v("day"), H:v("hour"), Min:v("minute"), date:d };
+}
+function fmtTallinn(iso) {
+  if (!iso) return "—";
+  const t = tallinnParts(iso);
+  return `${+t.d}. ${MONTHS[+t.m-1]} ${t.y}, ${t.H}:${t.Min} (Eesti aeg)`;
+}
+function countdown(lockAt, serverNow) {
+  if (!lockAt) return "";
+  const skew = serverNow ? (Date.parse(serverNow) - Date.now()) : 0;
+  const ms = Date.parse(lockAt) - (Date.now() + skew);
+  if (ms <= 0) return "Lukus";
+  const s = Math.floor(ms/1000);
+  const d = Math.floor(s/86400), h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60);
+  if (d > 0) return `${d} p ${h} t ${m} min`;
+  if (h > 0) return `${h} t ${m} min`;
+  return `${m} min`;
+}
+function entryById(entries, id){ return (entries||[]).find(x => x.id === id); }
+function flagEmoji(iso){
+  if (!iso || iso.length!==2) return "🎤";
+  const A = 127397;
+  const c = iso.toUpperCase();
+  return String.fromCodePoint(A+c.charCodeAt(0), A+c.charCodeAt(1));
+}
+function entryTitle(en){
+  if (!en) return "—";
+  return `${flagEmoji(en.iso)} ${en.country}`;
+}
+function entrySub(en){
+  if (!en) return "";
+  if (en.artist && en.song) return `${en.artist} — ${en.song}`;
+  if (en.artist) return en.artist;
+  if (en.song) return en.song;
+  if (en.auto_qualify) return "Otse finaalis";
+  return "Esitaja ja lugu veel teadmata";
+}
+function mergeRanking(saved, ids){
+  const all = ids||[];
+  const keep = (saved||[]).filter(id => all.includes(id));
+  return keep.concat(all.filter(id => !keep.includes(id)));
+}
+function moveId(list, from, to){
+  if (from===to || to<0 || to>=list.length || from<0) return list;
+  const a = list.slice();
+  const [x] = a.splice(from,1);
+  a.splice(to,0,x);
+  return a;
+}
+function breakdownItems(bd){
+  if (!bd) return [];
+  if (Array.isArray(bd)) return bd;
+  if (Array.isArray(bd.breakdown)) return bd.breakdown;
+  return [];
+}
+function roundOf(data, kind){ return (data && data.rounds && data.rounds[kind]) || null; }
+function entriesOf(data, kind){
+  const r = roundOf(data, kind);
+  const ids = (r && r.entry_ids) || [];
+  return ids.map(id => entryById(data.entries, id)).filter(Boolean);
+}
+
+["🇪🇺","🎤","⭐","🎶","✨","🎵","🌟","🇪🇺"].forEach((emoji,i)=>{
+  const s=document.createElement("span");
+  s.textContent=emoji;
+  s.style.left=[8,82,16,88,45,70,30,60][i]+"%";
+  s.style.top=[18,12,72,62,92,38,48,28][i]+"%";
+  s.style.animation=`float${i%3} ${6+i}s ease-in-out infinite`;
+  document.getElementById("deco").appendChild(s);
+});
+
+function Btn({color,outline,onClick,disabled,children,small}){
+  return e("button",{ className:"btn"+(small?" small":""), type:"button",
+    style:{ background:outline?"transparent":color, color:outline?color:"#fff",
+      border:outline?`2px solid ${color}`:"none", boxShadow:outline?"none":`0 8px 20px ${color}44`,
+      opacity:disabled?.6:1 },
+    onClick, disabled }, children);
+}
+function Field({label,value,onChange,placeholder,inputMode,big,type,maxLength}){
+  return e("div",{className:"fld"},
+    e("label",null,label),
+    e("input",{ className:big?"big":"", type:type||"text", value:value||"", placeholder, inputMode, maxLength,
+      onChange:ev=>onChange(ev.target.value) })
+  );
+}
+function Toast({msg}){ return msg ? e("div",{className:"toast"},msg) : null; }
+
+function Header({onHome, subtitle}){
+  return e("div",{className:"hdr", onClick:onHome},
+    e("div",{className:"flagbar"},
+      e("i",{style:{background:"#E0116F"}}),
+      e("i",{style:{background:"#FFD36A"}}),
+      e("i",{style:{background:"#3EC6FF"}})),
+    e("h1",null,"Eurovisioon ennustus"),
+    e("p",null, subtitle || "beebibet  •  Burgas 2027")
+  );
+}
+
+function Rules(){
+  return e("details",{className:"rules",style:{marginTop:8}},
+    e("summary",null,"Kuidas punkte saab?"),
+    e("ul",{className:"hint",style:{paddingLeft:18,margin:"10px 0 0"}},
+      e("li",null,e("b",null,"Poolfinaal:")," vali 10 riiki, kes sinu arvates edasi lähevad. Karistus on mitu valesti läks — 0 on täiuslik, 10 on kõik mööda. (Saate õhtul öeldakse ainult 10 nime, mitte täielikku järjestust.)"),
+      e("li",null,e("b",null,"Finaal:")," järjesta kõik finalistid. Iga riigi karistus on vahe sinu ja tegeliku koha vahel. Näide: panid 1., tuli 5. → ", e("b",null,"4 punkti"), "."),
+      e("li",null,e("b",null,"Hooaja summa")," on voorude karistuste liitmine. Väikseim võidab, 0 oleks täiuslik kogu võistlus."),
+      e("li",null,"Viigi korral võidab see, kellel on rohkem täpseid tabamusi (õiged edasipääsejad + täpsed finaalikohad); kui ka see on viik, võidab see, kes sai finaalivõitja õigeks."),
+      e("li",null,"Teiste valikuid ei näe keegi enne vastava vooru lukku. Finaalis võib admin saate ajal esmalt salvestada kohad 1–3 ja hiljem ülejäänud.")
+    )
+  );
+}
+
+function Filter({value,onChange}){
+  return e("div",{className:"fld"},
+    e("input",{ type:"search", value:value||"", placeholder:"Otsi riiki…",
+      onChange:ev=>onChange(ev.target.value) })
+  );
+}
+function matchesFilter(en, q){
+  if (!q) return true;
+  const s = (q||"").toLowerCase();
+  return [en.country, en.artist, en.song, en.iso].some(x => (x||"").toLowerCase().includes(s));
+}
+
+function RankList({ids, entries, onChange, disabled, breakdown}){
+  const box = useRef(null);
+  const dragFrom = useRef(null);
+  const moved = useRef(false);
+  const [over,setOver] = useState(null);
+  const [sel,setSel] = useState(null);
+  const pen = {};
+  breakdownItems(breakdown).forEach(b => { if (b && b.entry_id) pen[b.entry_id] = b; });
+
+  function idxFromY(y){
+    const rows = box.current ? [...box.current.querySelectorAll(".rank")] : [];
+    if (!rows.length) return 0;
+    for (let i=0;i<rows.length;i++){
+      const r = rows[i].getBoundingClientRect();
+      if (y < r.top + r.height/2) return i;
+    }
+    return rows.length-1;
+  }
+  function start(i, ev){
+    if (disabled) return;
+    moved.current = false;
+    dragFrom.current = i;
+    setOver(i);
+    try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (ex) {}
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+  function move(ev){
+    if (dragFrom.current==null) return;
+    const i = idxFromY(ev.clientY);
+    if (i !== dragFrom.current) moved.current = true;
+    setOver(i);
+  }
+  function end(ev){
+    if (dragFrom.current==null) return;
+    const from = dragFrom.current;
+    const to = idxFromY(ev.clientY);
+    dragFrom.current = null;
+    setOver(null);
+    if (moved.current && to!==from) { onChange(moveId(ids, from, to)); setSel(null); }
+  }
+
+  return e("div",{ref:box, onPointerMove:move, onPointerUp:end, onPointerCancel:end},
+    e("p",{className:"hint",style:{marginTop:0}},
+      disabled ? null : "Lohista ☰-st, kasuta nooli või puuduta kahte rida, et need omavahel kohta vahetada."),
+    ...ids.map((id,i) => {
+      const en = entryById(entries, id);
+      const b = pen[id];
+      return e("div",{
+        key:id,
+        className:"rank"+(over===i?" drop":"")+(sel===i?" pick":""),
+        onClick:() => {
+          if (disabled || moved.current) return;
+          if (sel==null) setSel(i);
+          else if (sel===i) setSel(null);
+          else { onChange(moveId(ids, sel, i)); setSel(null); }
+        }
+      },
+        e("div",{className:"rk"}, i+1),
+        !disabled && e("div",{className:"grip", onPointerDown:ev=>start(i,ev)}, "☰"),
+        e("div",{style:{flex:1,minWidth:0}},
+          e("b",null, entryTitle(en)),
+          e("span",{className:"sub"}, entrySub(en))),
+        b && b.penalty!=null && e("span",{className:"pen"+(b.penalty===0?" ok":"")},
+          b.penalty===0 ? "täpne" : (b.predicted? b.predicted+". → ":"") + (b.penalty>0? "+"+b.penalty : "0")),
+        !disabled && e("div",{className:"ud"},
+          e("button",{type:"button", disabled:i===0, onClick:ev=>{ ev.stopPropagation(); onChange(moveId(ids,i,i-1)); setSel(null); }}, "▲"),
+          e("button",{type:"button", disabled:i===ids.length-1, onClick:ev=>{ ev.stopPropagation(); onChange(moveId(ids,i,i+1)); setSel(null); }}, "▼")
+        )
+      );
+    })
+  );
+}
+
+function QualifierList({entries, selected, onToggle, disabled, official, filter}){
+  const off = official||[];
+  const list = (entries||[]).filter(en => matchesFilter(en, filter));
+  return e("div",null,
+    ...list.map(en=>{
+      const on = (selected||[]).includes(en.id);
+      const hit = off.length ? off.includes(en.id) : null;
+      return e("button",{
+        key:en.id, type:"button",
+        className:"pickrow"+(on?" on":""),
+        disabled,
+        onClick:()=> !disabled && onToggle(en.id)
+      },
+        e("div",{className:"rk", style:{width:32,height:32,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,background:on?"#12103A":"#D7F3FF",color:on?"#fff":"#12103A",flexShrink:0}}, on?"✓":flagEmoji(en.iso)),
+        e("div",{style:{flex:1,minWidth:0,textAlign:"left"}},
+          e("b",null, entryTitle(en)),
+          e("span",{className:"sub"}, entrySub(en))),
+        hit===true && e("span",{className:"pen ok"},"edasipääs"),
+        hit===false && on && e("span",{className:"pen"},"mööda")
+      );
+    }),
+    list.length===0 && e("p",{className:"hint"},"Ühtegi riiki ei leitud.")
+  );
+}
+
+function Home({setView, saved, openSaved}){
+  return e("div",{className:"card",style:{textAlign:"center"}},
+    e("div",{style:{fontSize:56,marginBottom:6}},"🇪🇺"),
+    e("h2",{style:{fontSize:26,margin:"0 0 8px"}},"Eurovisioon 2027, Burgas"),
+    e("p",{style:{color:C.inkSoft,fontSize:15,lineHeight:1.55,margin:"0 0 20px"}},
+      "Kolm vooru: kaks poolfinaali ja finaal. Poolfinaalis vali 10 edasipääsejat. Finaalis järjesta kõik finalistid — iga koha vahe tuleb karistuseks. ",
+      e("b",null,"Hooaja väikseim summa võidab"), "."),
+    e("p",{className:"hint",style:{marginTop:-8,marginBottom:18}},
+      "11., 13. ja 15. mai 2027, Arena Burgas. Lukud vaikimisi kell 22:00 Eesti aja järgi (tavaline saate algus). Kuni vooru lukuni on valikud salajas."),
+    saved && saved.code && e(Btn,{color:C.goldDeep,onClick:openSaved},`Jätka: ${saved.name||"mäng"} (${saved.code})`),
+    e(Btn,{color:C.navy,onClick:()=>setView("join")},"Liitu mänguga"),
+    e(Btn,{color:"#3A8EC9",outline:true,onClick:()=>setView("create")},"Loo uus mäng"),
+    e("button",{className:"btn",style:{background:"transparent",color:C.inkSoft,fontSize:14,marginBottom:0},
+      onClick:()=>setView("admin")},"⚙️ Admin"),
+    e(Rules,null)
+  );
+}
+
+function LockFields({label, date, time, setDate, setTime}){
+  return e("div",null,
+    e("label",{style:{marginBottom:8}},label),
+    e("div",{className:"row2"},
+      e("div",{className:"fld"}, e("label",null,"Kuupäev"),
+        e("input",{type:"date",value:date,onChange:ev=>setDate(ev.target.value)})),
+      e("div",{className:"fld"}, e("label",null,"Kellaaeg"),
+        e("input",{type:"time",value:time,onChange:ev=>setTime(ev.target.value)})))
+  );
+}
+
+function Create({flash,onCreated}){
+  const [title,setTitle]=useState("Eurovisioon 2027");
+  const [adminPin,setAdminPin]=useState("");
+  const [d1,setD1]=useState("2027-05-11"); const [t1,setT1]=useState("22:00");
+  const [d2,setD2]=useState("2027-05-13"); const [t2,setT2]=useState("22:00");
+  const [d3,setD3]=useState("2027-05-15"); const [t3,setT3]=useState("22:00");
+  const [seed,setSeed]=useState(true);
+  const [loading,setLoading]=useState(false);
+  async function go(){
+    if(!title.trim()) return flash("Sisesta mängu nimi");
+    if(!/^\d{4}$/.test(adminPin)) return flash("Admin PIN peab olema 4 numbrit");
+    if(!d1||!t1||!d2||!t2||!d3||!t3) return flash("Sisesta kõikide voorude lukud");
+    setLoading(true);
+    try {
+      const r=await rpc("ev_create_event",{
+        p_title:title.trim(), p_admin_pin:adminPin,
+        p_lock_sf1_at: fromTallinn(d1,t1),
+        p_lock_sf2_at: fromTallinn(d2,t2),
+        p_lock_final_at: fromTallinn(d3,t3),
+        p_seed_2027:seed
+      });
+      if(!r.ok) flash(r.error);
+      else onCreated(r.code, title.trim(), r.event, adminPin);
+    } catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setLoading(false);
+  }
+  return e("div",{className:"card"},
+    e("h2",{style:{fontSize:24,margin:"0 0 16px"}},"Loo uus ennustusmäng"),
+    e(Field,{label:"Mängu nimi",value:title,onChange:setTitle,placeholder:"Eurovisioon 2027",maxLength:80}),
+    e(LockFields,{label:"1. poolfinaali lukk (Eesti aeg)",date:d1,time:t1,setDate:setD1,setTime:setT1}),
+    e(LockFields,{label:"2. poolfinaali lukk",date:d2,time:t2,setDate:setD2,setTime:setT2}),
+    e(LockFields,{label:"Finaali lukk",date:d3,time:t3,setDate:setD3,setTime:setT3}),
+    e("p",{className:"hint",style:{marginTop:-8,marginBottom:14}},
+      "Soovitus: lukusta enne saate algust. Täpset 2027 alguskellaaega pole veel teatatud; 22:00 Eesti aja järgi vastab tavapärasele 21:00 Kesk-Euroopa suveajale. Aegu saab admin hiljem muuta."),
+    e("label",{style:{display:"flex",gap:10,alignItems:"center",marginBottom:16,cursor:"pointer"}},
+      e("input",{type:"checkbox",checked:seed,onChange:ev=>setSeed(ev.target.checked),style:{width:18,height:18}}),
+      "Täida 36 kinnitatud riiki (artist ja lugu tühjad, saad adminis lisada). Otse finaalis: Bulgaaria ja Suur viisik."),
+    e(Field,{label:"Admin PIN (4 numbrit)",
+      value:adminPin,onChange:v=>setAdminPin(digits(v,4)),placeholder:"••••",inputMode:"numeric"}),
+    e(Btn,{color:C.navy,onClick:go,disabled:loading},loading?"Loon…":"Loo mäng ✨")
+  );
+}
+
+function Created({code,title,event,setView}){
+  const [copied,setCopied]=useState("");
+  const copy=(txt,k)=>{ try{navigator.clipboard.writeText(txt);}catch(ex){} setCopied(k); setTimeout(()=>setCopied(""),1500); };
+  const r = event && event.rounds || {};
+  return e("div",{className:"card"},
+    e("h2",{style:{fontSize:24,margin:"0 0 8px"}},"Mäng on loodud! 🎉"),
+    e("p",{className:"hint"},"Jaga koodi või linki sõpradega. Igaüks liitub oma nime ja 4-numbrilise PIN-iga."),
+    e("div",{style:{background:C.navy,borderRadius:20,padding:24,textAlign:"center",margin:"12px 0 18px",color:"#fff"}},
+      e("div",{style:{fontSize:13,fontWeight:700,opacity:.75,letterSpacing:2,textTransform:"uppercase"}},title),
+      e("div",{style:{fontFamily:"'Fraunces',serif",fontSize:52,fontWeight:600,letterSpacing:8,margin:"4px 0"}},code),
+      e("div",{style:{fontSize:13,opacity:.85,lineHeight:1.5}},
+        "1. PF: ", fmtTallinn(r.sf1 && r.sf1.lock_at), e("br"),
+        "2. PF: ", fmtTallinn(r.sf2 && r.sf2.lock_at), e("br"),
+        "Finaal: ", fmtTallinn(r.final && r.final.lock_at))
+    ),
+    e(Btn,{color:C.goldDeep,onClick:()=>copy(code,"kood")},copied==="kood"?"Kopeeritud!":"Kopeeri kood"),
+    e(Btn,{color:"#3A8EC9",outline:true,onClick:()=>copy(shareLink(code),"link")},copied==="link"?"Link kopeeritud!":"Kopeeri link"),
+    e(Btn,{color:C.navy,onClick:()=>{ saveLS({code}); setView("join"); }},"Liitu mängijana"),
+    e("button",{className:"btn",style:{background:"transparent",color:C.inkSoft,fontSize:14,marginBottom:0},
+      onClick:()=>setView("admin")},"Ava admin")
+  );
+}
+
+function Join({flash,initialCode,onJoined}){
+  const saved=loadLS();
+  const [code,setCode]=useState(initialCode || saved.code || "");
+  const [name,setName]=useState(saved.name || "");
+  const [pin,setPin]=useState(saved.pin || "");
+  const [info,setInfo]=useState(null);
+  const [loading,setLoading]=useState(false);
+  useEffect(()=>{
+    const c=digits(code,6);
+    if(c.length!==6){ setInfo(null); return; }
+    let ok=true;
+    rpc("ev_event_info",{p_code:c}).then(r=>{ if(ok) setInfo(r.ok?r:{error:r.error}); })
+      .catch(err=>{ if(ok) setInfo({error:err.message||String(err)}); });
+    return ()=>{ ok=false; };
+  },[code]);
+  async function go(){
+    const c=digits(code,6);
+    if(c.length!==6) return flash("Mängu kood on 6 numbrit");
+    if(!name.trim()) return flash("Sisesta oma nimi");
+    if(!/^\d{4}$/.test(pin)) return flash("PIN peab olema 4 numbrit");
+    setLoading(true);
+    try {
+      const r=await rpc("ev_join",{p_code:c,p_name:name.trim(),p_pin:pin});
+      if(!r.ok) flash(r.error);
+      else { saveLS({code:c,name:r.name,pin}); onJoined(c,r.name,pin); }
+    } catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setLoading(false);
+  }
+  const fin = info && info.rounds && info.rounds.final;
+  return e("div",{className:"card"},
+    e("h2",{style:{fontSize:24,margin:"0 0 16px"}},"Liitu mänguga"),
+    e(Field,{label:"Mängu kood (6 numbrit)",value:code,onChange:v=>setCode(digits(v,6)),placeholder:"000000",inputMode:"numeric",big:true,maxLength:6}),
+    info && info.error && e("p",{className:"hint",style:{color:C.red,marginTop:-8}},info.error),
+    info && info.title && e("div",{style:{background:"#FFF7DC",borderRadius:16,padding:"12px 14px",margin:"-6px 0 16px"}},
+      e("b",null,info.title),
+      e("div",{className:"hint"}, fin && fin.locked ? "Finaal on lukus" : ("Finaali lukk: "+fmtTallinn(fin && fin.lock_at))),
+      e("div",{className:"hint"}, (info.entries||[]).length+" riiki · "+((info.roster||[]).length)+" mängijat")
+    ),
+    e(Field,{label:"Sinu nimi",value:name,onChange:setName,placeholder:"nt Merka",maxLength:40}),
+    e(Field,{label:"Sinu PIN (4 numbrit) — sellega saad ennustust hiljem muuta",value:pin,
+      onChange:v=>setPin(digits(v,4)),placeholder:"••••",inputMode:"numeric"}),
+    e(Btn,{color:C.navy,onClick:go,disabled:loading},loading?"Sisenen…":"Sisene")
+  );
+}
+
+function lockLine(rd, serverNow){
+  if (!rd) return "";
+  return rd.locked ? "Lukus" : ("Lukk: "+fmtTallinn(rd.lock_at)+" · jäänud "+countdown(rd.lock_at, serverNow));
+}
+
+function Play({code,name,pin,flash}){
+  const [data,setData]=useState(null);
+  const [sf1,setSf1]=useState([]);
+  const [sf2,setSf2]=useState([]);
+  const [ranking,setRanking]=useState([]);
+  const [ratings,setRatings]=useState({});
+  const [tab,setTab]=useState("picks");
+  const [filter,setFilter]=useState("");
+  const [loading,setLoading]=useState(false);
+
+  async function refresh(){
+    const r=await rpc("ev_me",{p_code:code,p_name:name,p_pin:pin});
+    if(!r.ok) throw new Error(r.error||"Viga");
+    setData(r);
+    const mine = (r.me && r.me.picks) || {};
+    setSf1(mine.sf1 && mine.sf1.qualifier_ids || []);
+    setSf2(mine.sf2 && mine.sf2.qualifier_ids || []);
+    setRanking(mergeRanking(mine.final && mine.final.ranking, (r.rounds.final && r.rounds.final.entry_ids) || []));
+    setRatings(r.me && r.me.ratings || {});
+    return r;
+  }
+  useEffect(()=>{
+    refresh().catch(err=>flash(err.message||String(err)));
+  },[]);
+
+  function toggle(kind, id){
+    const set = kind==="sf1"?setSf1:setSf2;
+    const cur = kind==="sf1"?sf1:sf2;
+    const rd = roundOf(data, kind);
+    const need = rd ? Math.min(rd.qualifier_count||10, (rd.entry_ids||[]).length) : 10;
+    if (cur.includes(id)) set(cur.filter(x=>x!==id));
+    else if (cur.length>=need) flash("Vali täpselt "+need+" edasipääsejat (eemalda enne mõni)");
+    else set(cur.concat([id]));
+  }
+
+  async function saveQual(kind){
+    const sel = kind==="sf1"?sf1:sf2;
+    const rd = roundOf(data, kind);
+    const need = rd ? Math.min(rd.qualifier_count||10, (rd.entry_ids||[]).length) : 10;
+    if (sel.length!==need) return flash("Vali täpselt "+need+" edasipääsejat");
+    setLoading(true);
+    try {
+      const r=await rpc("ev_submit_qualifiers",{ p_code:code, p_name:name, p_pin:pin, p_kind:kind, p_qualifier_ids:sel });
+      if(!r.ok) flash(r.error);
+      else { flash("Poolfinaali ennustus salvestatud!"); await refresh(); }
+    } catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setLoading(false);
+  }
+  async function saveRank(){
+    const ids = (roundOf(data,"final")||{}).entry_ids||[];
+    if (ranking.length !== ids.length) return flash("Järjesta kõik finalistid");
+    setLoading(true);
+    try {
+      const r=await rpc("ev_submit_ranking",{ p_code:code, p_name:name, p_pin:pin, p_ranking:ranking });
+      if(!r.ok) flash(r.error);
+      else { flash("Finaali ennustus salvestatud!"); await refresh(); }
+    } catch(err){ flash("Ühenduse viga: "+(err.message||err)); }
+    setLoading(false);
+  }
+  async function rate(id,score){
+    setRatings(r=>({...r,[id]:score}));
+    try {
+      const r=await rpc("ev_rate",{p_code:code,p_name:name,p_pin:pin,p_entry_id:id,p_score:score});
+      if(!r.ok) flash(r.error);
+      else if(r.ratings) setData(d=>({...d,ratings:r.ratings}));
+    } catch(err){ flash(err.message||String(err)); }
+  }
+
+  if(!data) return e("div",{className:"card"},"Laen…");
+  const mine = (data.me && data.me.picks) || {};
+
+  function semiCard(kind){
+    const rd = roundOf(data, kind);
+    const ents = entriesOf(data, kind);
+    const sel = kind==="sf1"?sf1:sf2;
+    const need = rd ? Math.min(rd.qualifier_count||10, ents.length||10) : 10;
+    const official = rd && rd.results && rd.results.official_qualifiers || [];
+    if (!rd) return null;
+    return e("div",{className:"card",key:kind},
+      e("h3",{style:{margin:"0 0 4px"}},SHOW[kind]),
+      e("p",{className:"hint",style:{margin:"0 0 12px"}}, lockLine(rd, data.server_now)),
+      ents.length<2 && e("p",{className:"hint"},"Admin pole selle poolfinaali riike veel määranud. Poolfinaalide loos on jaanuaris 2027."),
+      ents.length>=2 && !rd.locked && e(Filter,{value:filter,onChange:setFilter}),
+      ents.length>=2 && !rd.locked && e("p",{className:"hint"}, `${sel.length} / ${need} valitud.`),
+      ents.length>=2 && !rd.locked && e(QualifierList,{
+        entries:ents, selected:sel, disabled:false, filter,
+        onToggle:id=>toggle(kind,id)
+      }),
+      ents.length>=2 && !rd.locked && e("div",{style:{marginTop:12}},
+        e(Btn,{color:C.navy,onClick:()=>saveQual(kind),disabled:loading},
+          loading?"Salvestan…": (mine[kind]&&mine[kind].qualifier_ids?"Uuenda valikut":"Salvesta valik"))),
+      rd.locked && e(SemiReveal,{data,kind,name})
+    );
+  }
+
+  const fin = roundOf(data,"final");
+  const finEnts = entriesOf(data,"final");
+
+  return e("div",null,
+    e("div",{className:"card"},
+      e("h2",{style:{margin:"0 0 4px",fontSize:24}},data.title),
+      e("p",{className:"hint",style:{margin:"0 0 10px"}},"Tere, ", e("b",null,name), "!"),
+      e("div",{className:"names"},
+        ...(data.roster||[]).map(p=>e("span",{key:p.name,className:"chip"+(
+          (p.submitted&&(p.submitted.sf1||p.submitted.sf2||p.submitted.final))?" on":"")},
+          ((p.submitted&&p.submitted.final)?"✓ ":"⏳ ")+p.name))),
+      e("div",{style:{display:"flex",gap:8,marginTop:16,flexWrap:"wrap"}},
+        e(Btn,{color:tab==="picks"?C.navy:"#3A8EC9",outline:tab!=="picks",small:true,onClick:()=>setTab("picks")},"Ennustused"),
+        e(Btn,{color:tab==="board"?C.navy:"#3A8EC9",outline:tab!=="board",small:true,onClick:()=>setTab("board")},"Edetabel"),
+        e(Btn,{color:tab==="rate"?C.navy:"#3A8EC9",outline:tab!=="rate",small:true,onClick:()=>setTab("rate")},"Hinded 1–10")
+      )
+    ),
+    tab==="picks" && e("div",null,
+      semiCard("sf1"),
+      semiCard("sf2"),
+      e("div",{className:"card"},
+        e("h3",{style:{margin:"0 0 4px"}},"Finaal"),
+        e("p",{className:"hint",style:{margin:"0 0 12px"}}, lockLine(fin, data.server_now)),
+        finEnts.length<2 && e("p",{className:"hint"},
+          "Finaalinimekiri täieneb, kui admin on määranud otsehead (Suur viisik ja peremees on juba sees) ja pärast poolfinaale ka edasipääsejad."),
+        finEnts.length>=2 && !fin.locked && e(RankList,{
+          ids:ranking, entries:data.entries, onChange:setRanking
+        }),
+        finEnts.length>=2 && !fin.locked && e("div",{style:{marginTop:12}},
+          e(Btn,{color:C.navy,onClick:saveRank,disabled:loading},
+            loading?"Salvestan…": (mine.final&&mine.final.ranking?"Uuenda järjestust":"Salvesta järjestus"))),
+        fin && fin.locked && e(FinalReveal,{data,name}),
+        e(Rules,null)
+      )
+    ),
+    tab==="board" && e(Board,{data,name}),
+    tab==="rate" && e(Ratings,{data,ratings,onRate:rate,locked:fin&&fin.locked})
+  );
+}
+
+function SemiReveal({data,kind,name}){
+  const rd = roundOf(data, kind);
+  const ents = data.entries||[];
+  const official = (rd.results && rd.results.official_qualifiers) || [];
+  const picks = rd.picks||[];
+  return e("div",null,
+    official.length>0 && e("div",{style:{background:"#FFF7DC",borderRadius:16,padding:14,marginBottom:16}},
+      e("b",null,"Edasipääsejad"),
+      e("div",{className:"names",style:{marginTop:8}},
+        ...official.map(id=>e("span",{key:id,className:"chip ok"}, entryTitle(entryById(ents,id)))))
+    ),
+    official.length===0 && e("p",{className:"hint"},"Voor on lukus. Edetabel ilmub, kui admin on edasipääsejad sisestanud."),
+    ...picks.map(pk=>{
+      const ids = pk.qualifier_ids||[];
+      return e("div",{key:pk.name,style:{padding:"12px 0",borderTop:"1px solid var(--line)"}},
+        e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8}},
+          e("b",null,pk.name, pk.name===name?" (sina)":""),
+          pk.penalty!=null && e("span",{style:{fontFamily:"'Fraunces',serif",fontSize:22}}, pk.penalty+" p")
+        ),
+        pk.exact_hits!=null && e("div",{className:"hint"}, pk.exact_hits+" õiget edasipääsejat"+(pk.breakdown&&pk.breakdown.missed?" · ennustust ei esitatud":"")),
+        e("div",{className:"names"},
+          ...ids.map(id=>{
+            const hit = official.length? official.includes(id): null;
+            return e("span",{key:id,className:"chip"+(hit===true?" ok":hit===false?" bad":"")},
+              entryTitle(entryById(ents,id)));
+          })
+        )
+      );
+    })
+  );
+}
+
+function FinalReveal({data,name}){
+  const rd = roundOf(data,"final");
+  const picks = (rd && rd.picks) || [];
+  const res = (rd && rd.results) || {};
+  const rank = res.official_ranking||[];
+  return e("div",null,
+    rank.length>0 && e("div",{style:{background:"#FFF7DC",borderRadius:16,padding:14,marginBottom:16}},
+      e("b",null, res.partial ? `Ametlik tulemus (esimesed ${rank.length})` : "Ametlik tulemus"),
+      ...rank.map((id,i)=>e("div",{key:id,style:{marginTop:4}}, (i+1)+". ", entryTitle(entryById(data.entries,id)), " ", e("span",{className:"hint"},entrySub(entryById(data.entries,id)))))
+    ),
+    ...picks.map(pk=>e("div",{key:pk.name,style:{padding:"12px 0",borderTop:"1px solid var(--line)"}},
+      e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8}},
+        e("b",null,pk.name, pk.name===name?" (sina)":""),
+        pk.penalty!=null && e("span",{style:{fontFamily:"'Fraunces',serif",fontSize:22}}, pk.penalty+" p")
+      ),
+      pk.exact_hits!=null && e("div",{className:"hint"},
+        pk.exact_hits+" täpset"+(pk.winner_hit?" · võitja õige":"")+(pk.scored_places?" · "+pk.scored_places+" kohta arvestatud":"")+(pk.breakdown&&pk.breakdown.missed?" · ennustust ei esitatud":"")),
+      pk.ranking && pk.ranking.length
+        ? e(RankList,{ids:pk.ranking, entries:data.entries, onChange:()=>{}, disabled:true, breakdown:pk.breakdown})
+        : e("p",{className:"hint"},"Järjestust pole.")
+    ))
+  );
+}
+
+function Board({data,name}){
+  const season = data.season||[];
+  const scored = season.some(s=>s.penalty!=null);
+  return e("div",null,
+    e("div",{className:"card"},
+      e("h3",{style:{margin:"0 0 8px"}}, scored ? "Hooaja edetabel — väikseim summa võidab" : "Edetabel ilmub, kui mõne vooru tulemused on sisestatud"),
+      !scored && e("p",{className:"hint"},"Karistused liidetakse pärast iga vooru tulemusi. Viik: rohkem täpseid tabamusi, siis õige finaalivõitja."),
+      ...season.map((pk,i)=>e("div",{className:"lb",key:pk.name},
+        e("div",{className:"place"+(i===0?" g":"")},i+1),
+        e("div",{style:{flex:1}},
+          e("b",null,pk.name, pk.name===name?" (sina)":""),
+          e("div",{className:"hint"},
+            ["sf1","sf2","final"].map(k=>{
+              const rr = pk.rounds && pk.rounds[k];
+              if (!rr || rr.penalty==null) return null;
+              return SHOW[k].replace("poolfinaal","PF")+": "+rr.penalty+" p";
+            }).filter(Boolean).join(" · ")
+            + (pk.exact_hits!=null ? ` · ${pk.exact_hits} täpset` : "")
+            + (pk.winner_hit ? " · võitja õige" : "")
+          )
+        ),
+        e("div",{style:{fontFamily:"'Fraunces',serif",fontSize:24}}, pk.penalty!=null?pk.penalty:"–")
+      )),
+      season.length===0 && e("p",{className:"hint"},"Mängijaid pole veel.")
+    ),
+    ["sf1","sf2"].map(kind=>{
+      const rd=roundOf(data,kind);
+      if (!rd || !rd.locked) return null;
+      return e("div",{className:"card",key:kind},
+        e("h3",{style:{margin:"0 0 8px"}},SHOW[kind]),
+        e(SemiReveal,{data,kind,name})
+      );
+    }),
+    roundOf(data,"final") && roundOf(data,"final").locked && e("div",{className:"card"},
+      e("h3",{style:{margin:"0 0 8px"}},"Finaal"),
+      e(FinalReveal,{data,name})
+    ),
+    e(Favs,{data})
+  );
+}
+
+function Favs({data}){
+  const votes=data.winner_votes||[];
+  const ratings=data.ratings||[];
+  const favVote=votes[0] && entryById(data.entries, votes[0].entry_id);
+  const favRate=ratings[0] && entryById(data.entries, ratings[0].entry_id);
+  return e("div",{className:"card"},
+    e("h3",{style:{margin:"0 0 8px"}},"Seltskonna lemmik"),
+    favVote && e("p",null,e("b",null,"Kelle võitu ennustati kõige rohkem: "), entryTitle(favVote), ` (${votes[0].count})`),
+    favRate && e("p",null,e("b",null,"Kõrgeim keskmine hinne 1–10: "), entryTitle(favRate), ` (${ratings[0].avg} · ${ratings[0].count} hinnet)`),
+    !favVote && !favRate && e("p",{className:"hint"},"Hindeid või finaaliennustusi veel napilt. Keskmised ilmuvad pärast finaali lukku.")
+  );
+}
+
+function Ratings({data,ratings,onRate,locked}){
+  const entries=data.entries||[];
+  const avg=Object.fromEntries((data.ratings||[]).map(r=>[r.entry_id,r]));
+  return e("div",{className:"card"},
+    e("h3",{style:{margin:"0 0 6px"}},"Hinda lood 1–10"),
+    e("p",{className:"hint",style:{marginTop:0}},
+      locked ? "Grupi keskmised on nähtavad. Oma hinnet saad igal ajal muuta. Need hinded ei lähe edetabelisse."
+             : "Sinu hinded on kuni finaali lukuni ainult sinu silmadele. Edetabelisse need ei lähe."),
+    ...entries.map(en=>e("div",{key:en.id,style:{margin:"14px 0"}},
+      e("b",null,entryTitle(en)), e("div",{className:"hint"},entrySub(en),
+        locked && avg[en.id] ? ` · keskmine ${avg[en.id].avg} (${avg[en.id].count})` : ""),
+      e("div",{className:"stars",style:{marginTop:6}},
+        ...Array.from({length:10},(_,i)=>e("button",{
+          key:i+1, className: (ratings[en.id]||0)>=(i+1)?"on":"",
+          onClick:()=>onRate(en.id,i+1)
+        }, i+1))
+      )
+    ))
+  );
+}
+
+function partsFrom(iso, fallbackDate, fallbackTime){
+  if (!iso) return {date:fallbackDate, time:fallbackTime};
+  const t=tallinnParts(iso);
+  return {date:`${t.y}-${t.m}-${t.d}`, time:`${t.H}:${t.Min}`};
+}
+
+function Admin({flash, initialCode}){
+  const saved=loadLS();
+  const [code,setCode]=useState(initialCode||saved.code||"");
+  const [pin,setPin]=useState(saved.adminPin||"");
+  const [data,setData]=useState(null);
+  const [loading,setLoading]=useState(false);
+  const [country,setCountry]=useState("");
+  const [iso,setIso]=useState("");
+  const [artist,setArtist]=useState("");
+  const [song,setSong]=useState("");
+  const [autoQ,setAutoQ]=useState(false);
+  const [locks,setLocks]=useState({sf1:{date:"",time:""},sf2:{date:"",time:""},final:{date:"",time:""}});
+  const [sf1q,setSf1q]=useState([]);
+  const [sf2q,setSf2q]=useState([]);
+  const [official,setOfficial]=useState([]);
+  const [filter,setFilter]=useState("");
+  const [edit,setEdit]=useState(null);
+
+  function apply(r){
+    setData(r);
+    const L={};
+    ["sf1","sf2","final"].forEach(k=>{
+      const rd=r.rounds&&r.rounds[k];
+      L[k]=partsFrom(rd&&rd.lock_at, k==="sf1"?"2027-05-11":k==="sf2"?"2027-05-13":"2027-05-15","22:00");
+    });
+    setLocks(L);
+    setSf1q((r.rounds.sf1.results && r.rounds.sf1.results.official_qualifiers) || []);
+    setSf2q((r.rounds.sf2.results && r.rounds.sf2.results.official_qualifiers) || []);
+    setOfficial(mergeRanking(
+      (r.rounds.final.results && r.rounds.final.results.official_ranking) || [],
+      (r.rounds.final.entry_ids)||[]
+    ));
+  }
+  async function login(){
+    const c=digits(code,6);
+    if(c.length!==6) return flash("Kood on 6 numbrit");
+    if(!/^\d{4}$/.test(pin)) return flash("Admin PIN on 4 numbrit");
+    setLoading(true);
+    try {
+      const r=await rpc("ev_admin_status",{p_code:c,p_admin_pin:pin});
+      if(!r.ok) flash(r.error);
+      else { saveLS({code:c,adminPin:pin}); apply(r); }
+    } catch(err){ flash(err.message||String(err)); }
+    setLoading(false);
+  }
+  async function call(fn,args,okMsg){
+    setLoading(true);
+    try {
+      const r=await rpc(fn,{p_code:digits(code,6),p_admin_pin:pin,...args});
+      if(!r.ok && r.error) flash(r.error);
+      else {
+        if(okMsg) flash(okMsg);
+        const st = r.event || r;
+        if (st && st.ok && st.rounds) apply(st);
+        else {
+          const fresh=await rpc("ev_admin_status",{p_code:digits(code,6),p_admin_pin:pin});
+          if(fresh.ok) apply(fresh);
+        }
+      }
+    } catch(err){ flash(err.message||String(err)); }
+    setLoading(false);
+  }
+
+  if(!data){
+    return e("div",{className:"card"},
+      e("h2",{style:{fontSize:24,margin:"0 0 16px"}},"Admin"),
+      e(Field,{label:"Mängu kood",value:code,onChange:v=>setCode(digits(v,6)),placeholder:"000000",inputMode:"numeric",big:true}),
+      e(Field,{label:"Admin PIN",value:pin,onChange:v=>setPin(digits(v,4)),placeholder:"••••",inputMode:"numeric"}),
+      e(Btn,{color:C.navy,onClick:login,disabled:loading},loading?"Avan…":"Ava")
+    );
+  }
+
+  const entries=data.entries||[];
+  function semiOf(id){
+    if ((data.rounds.sf1.entry_ids||[]).includes(id)) return "sf1";
+    if ((data.rounds.sf2.entry_ids||[]).includes(id)) return "sf2";
+    return "";
+  }
+
+  function toggleQ(kind,id){
+    const set = kind==="sf1"?setSf1q:setSf2q;
+    const cur = kind==="sf1"?sf1q:sf2q;
+    const rd = data.rounds[kind];
+    const need = Math.min(rd.qualifier_count||10, (rd.entry_ids||[]).length);
+    if (cur.includes(id)) set(cur.filter(x=>x!==id));
+    else if (cur.length>=need) flash("Vali täpselt "+need);
+    else set(cur.concat([id]));
+  }
+
+  return e("div",null,
+    e("div",{className:"card"},
+      e("h2",{style:{margin:"0 0 4px"}},data.title),
+      e("p",{className:"hint"},"Kood ", e("b",null,digits(code,6))),
+      e("div",{className:"names"},
+        ...(data.roster||[]).map(p=>e("span",{key:p.name,className:"chip"+(p.submitted&&p.submitted.final?" on":"")},
+          p.name)))
+    ),
+    e("div",{className:"card"},
+      e("h3",{style:{margin:"0 0 10px"}},"Luku tähtajad (Eesti aeg)"),
+      ...["sf1","sf2","final"].map(k=>e("div",{key:k,style:{marginBottom:12}},
+        e(LockFields,{
+          label:SHOW[k], date:locks[k].date, time:locks[k].time,
+          setDate:v=>setLocks(s=>({...s,[k]:{...s[k],date:v}})),
+          setTime:v=>setLocks(s=>({...s,[k]:{...s[k],time:v}}))
+        }),
+        e("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
+          e(Btn,{small:true,color:C.navy,onClick:()=>call("ev_admin_set_lock",{p_kind:k,p_lock_at:fromTallinn(locks[k].date,locks[k].time)},"Tähtaeg uuendatud"),disabled:loading},"Salvesta"),
+          e(Btn,{small:true,color:C.red,onClick:()=>call("ev_admin_lock_now",{p_kind:k},"Lukustatud"),disabled:loading},"Lukusta kohe"),
+          e(Btn,{small:true,color:"#3A8EC9",outline:true,onClick:()=>call("ev_admin_reopen",{p_kind:k,p_lock_at:fromTallinn(locks[k].date,locks[k].time)},"Avatud uuesti"),disabled:loading},"Ava uuesti")
+        )
+      ))
+    ),
+    e("div",{className:"card"},
+      e("h3",{style:{margin:"0 0 8px"}},"Riigid"),
+      e("p",{className:"hint"},"Määra pärast jaanuari loosi, kes on millises poolfinaalis. Artist ja lugu saad lisada, kui lood avalikustatakse."),
+      e(Filter,{value:filter,onChange:setFilter}),
+      ...entries.filter(en=>matchesFilter(en,filter)).map(en=>e("div",{key:en.id,style:{border:"2px solid var(--line)",borderRadius:16,padding:12,marginBottom:8}},
+        e("div",{style:{display:"flex",gap:8,alignItems:"flex-start"}},
+          e("div",{style:{flex:1}},
+            e("b",null,entryTitle(en)),
+            e("div",{className:"hint"},entrySub(en), en.auto_qualify?" · otse finaalis":"")
+          ),
+          e(Btn,{small:true,color:C.red,outline:true,onClick:()=>{
+            if(confirm("Eemaldan riigi?")) call("ev_admin_remove_entry",{p_entry_id:en.id},"Eemaldatud");
+          }},"×")
+        ),
+        e("div",{className:"row2",style:{marginTop:8}},
+          e("div",{className:"fld",style:{marginBottom:0}},
+            e("label",null,"Poolfinaal"),
+            e("select",{
+              value: en.auto_qualify ? "" : semiOf(en.id),
+              disabled: en.auto_qualify || loading,
+              onChange:ev=>call("ev_admin_set_semi",{p_entry_id:en.id, p_kind: ev.target.value||null},"Salvestatud")
+            },
+              e("option",{value:""}, en.auto_qualify?"Otse finaalis":"Määramata"),
+              e("option",{value:"sf1"},"1. poolfinaal"),
+              e("option",{value:"sf2"},"2. poolfinaal")
+            )
+          ),
+          e(Btn,{small:true,color:"#3A8EC9",outline:true,onClick:()=>setEdit(edit&&edit.id===en.id?null:{...en})}, edit&&edit.id===en.id?"Sulge":"Muuda")
+        ),
+        edit && edit.id===en.id && e("div",{style:{marginTop:10}},
+          e(Field,{label:"Riik",value:edit.country,onChange:v=>setEdit({...edit,country:v}),maxLength:40}),
+          e(Field,{label:"Kood (nt EE)",value:edit.iso,onChange:v=>setEdit({...edit,iso:v.slice(0,2).toUpperCase()}),maxLength:2}),
+          e(Field,{label:"Esitaja",value:edit.artist,onChange:v=>setEdit({...edit,artist:v}),maxLength:80}),
+          e(Field,{label:"Lugu",value:edit.song,onChange:v=>setEdit({...edit,song:v}),maxLength:80}),
+          e("label",{style:{display:"flex",gap:8,alignItems:"center",marginBottom:10,cursor:"pointer"}},
+            e("input",{type:"checkbox",checked:!!edit.auto_qualify,onChange:ev=>setEdit({...edit,auto_qualify:ev.target.checked}),style:{width:18,height:18}}),
+            "Otse finaalis"),
+          e(Btn,{color:C.navy,onClick:()=>call("ev_admin_update_entry",{
+            p_entry_id:en.id, p_country:edit.country, p_artist:edit.artist||"", p_song:edit.song||"",
+            p_iso:edit.iso||"", p_auto_qualify:!!edit.auto_qualify
+          },"Uuendatud").then(()=>setEdit(null)),disabled:loading},"Salvesta riik")
+        )
+      )),
+      e("h4",{style:{margin:"16px 0 8px"}},"Lisa riik"),
+      e(Field,{label:"Riik",value:country,onChange:setCountry,maxLength:40}),
+      e("div",{className:"row2"},
+        e(Field,{label:"Kood",value:iso,onChange:v=>setIso(v.slice(0,2).toUpperCase()),placeholder:"ES",maxLength:2}),
+        e(Field,{label:"Esitaja (valikuline)",value:artist,onChange:setArtist,maxLength:80})),
+      e(Field,{label:"Lugu (valikuline)",value:song,onChange:setSong,maxLength:80}),
+      e("label",{style:{display:"flex",gap:8,alignItems:"center",marginBottom:12,cursor:"pointer"}},
+        e("input",{type:"checkbox",checked:autoQ,onChange:ev=>setAutoQ(ev.target.checked),style:{width:18,height:18}}),
+        "Otse finaalis"),
+      e(Btn,{color:C.navy,onClick:()=>{
+        if(!country.trim()) return flash("Sisesta riik");
+        call("ev_admin_add_entry",{p_country:country.trim(),p_artist:artist.trim(),p_song:song.trim(),p_iso:iso,p_auto_qualify:autoQ},"Lisatud")
+          .then(()=>{setCountry("");setIso("");setArtist("");setSong("");setAutoQ(false);});
+      },disabled:loading},"Lisa riik")
+    ),
+    ...["sf1","sf2"].map(kind=>{
+      const rd=data.rounds[kind];
+      const ents=entriesOf(data,kind);
+      const sel=kind==="sf1"?sf1q:sf2q;
+      const need=Math.min(rd.qualifier_count||10, ents.length||10);
+      return e("div",{className:"card",key:"res"+kind},
+        e("h3",{style:{margin:"0 0 8px"}},SHOW[kind]+" — edasipääsejad"),
+        ents.length<2 && e("p",{className:"hint"},"Määra esmalt, kes selles poolfinaalis on."),
+        ents.length>=2 && e("p",{className:"hint"},`${sel.length} / ${need} valitud. Salvestamine lukustab vooru ja lisab nad finaalinimekirja.`),
+        ents.length>=2 && e(QualifierList,{
+          entries:ents, selected:sel, official: (rd.results&&rd.results.official_qualifiers)||[],
+          onToggle:id=>toggleQ(kind,id)
+        }),
+        ents.length>=2 && e(Btn,{color:C.goldDeep,onClick:()=>call("ev_admin_set_qualifiers",{p_kind:kind,p_qualifier_ids:sel},"Tulemused ja punktid salvestatud"),disabled:loading},"Salvesta edasipääsejad ja arvuta punktid"),
+        e(Btn,{color:C.red,outline:true,onClick:()=>{
+          if(confirm("Tühistan selle vooru tulemused ja punktid?")) call("ev_admin_clear_results",{p_kind:kind},"Tühistatud");
+        },disabled:loading},"Tühista selle vooru tulemused")
+      );
+    }),
+    e("div",{className:"card"},
+      e("h3",{style:{margin:"0 0 8px"}},"Finaali ametlik järjestus"),
+      e("p",{className:"hint"},"Finaliste on praegu ", e("b",null,String((data.rounds.final.entry_ids||[]).length)), ". Võid saate ajal esmalt salvestada ainult esimesed kohad ja hiljem ülejäänud."),
+      (data.rounds.final.entry_ids||[]).length<2 && e("p",{className:"hint"},"Lisa finalistid: otsehead on juba sees, poolfinaalide edasipääsejad lisanduvad tulemuste salvestamisel. Vajadusel saad nimekirja ise määrata."),
+      (data.rounds.final.entry_ids||[]).length>=2 && e(RankList,{
+        ids:official, entries:entries, onChange:setOfficial
+      }),
+      (data.rounds.final.entry_ids||[]).length>=2 && e("div",{style:{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}},
+        e(Btn,{small:true,color:"#3A8EC9",outline:true,onClick:()=>call("ev_admin_set_ranking",{p_official_ranking:official.slice(0,3)},"Top 3 salvestatud"),disabled:loading},"Salvesta ainult top 3"),
+        e(Btn,{small:true,color:C.navy,onClick:()=>call("ev_admin_set_ranking",{p_official_ranking:official},"Finaali punktid arvutatud"),disabled:loading},"Salvesta kogu järjestus")
+      ),
+      e(Btn,{color:C.red,outline:true,onClick:()=>{
+        if(confirm("Tühistan finaali tulemused ja punktid?")) call("ev_admin_clear_results",{p_kind:"final"},"Tühistatud");
+      },disabled:loading},"Tühista finaali tulemused")
+    )
+  );
+}
+
+function App(){
+  const params=new URLSearchParams(location.search);
+  const startCode=digits(params.get("kood")||params.get("code")||"",6);
+  const [view,setView]=useState(startCode?"join":"home");
+  const [flashMsg,setFlashMsg]=useState("");
+  const [created,setCreated]=useState(null);
+  const [session,setSession]=useState(null);
+  const flash=(m)=>{ setFlashMsg(m); setTimeout(()=>setFlashMsg(""),3500); };
+  const saved=loadLS();
+
+  function goHome(){ setView("home"); }
+  function openSaved(){
+    if(saved.code && saved.name && saved.pin){
+      setSession({code:saved.code,name:saved.name,pin:saved.pin});
+      setView("play");
+    } else { setView("join"); }
+  }
+
+  return e("div",null,
+    e(Toast,{msg:flashMsg}),
+    e(Header,{onHome:goHome, subtitle: view==="play" && session ? session.code : "beebibet  •  Burgas 2027"}),
+    view==="home" && e(Home,{setView,saved,openSaved}),
+    view==="create" && e(Create,{flash,onCreated:(code,title,event,adminPin)=>{
+      saveLS({code,adminPin}); setCreated({code,title,event}); setView("created");
+    }}),
+    view==="created" && created && e(Created,{...created,setView}),
+    view==="join" && e(Join,{flash,initialCode:startCode||saved.code,onJoined:(code,name,pin)=>{
+      setSession({code,name,pin}); setView("play");
+    }}),
+    view==="play" && session && e(Play,{...session,flash}),
+    view==="admin" && e(Admin,{flash,initialCode:created?created.code: (startCode||saved.code)}),
+    e("p",{style:{textAlign:"center",marginTop:8}},
+      e("a",{href:"/",style:{color:"#fff",fontWeight:700,textDecoration:"none",fontSize:13,opacity:.85}},"← beebibet"))
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(e(App));
+</script>
+</body>
+</html>
